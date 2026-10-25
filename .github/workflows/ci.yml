@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Prepare the isolated CI desktop
         shell: pwsh
-        run: ./scripts/Set-CiDisplayMode.ps1
+        run: ./scripts/Set-CiDisplayMode.ps1 -Output artifacts/contrast-restore/display-session.json
       - name: Measure exact original-state restoration
         shell: pwsh
         run: ./scripts/Test-NativeContrastRestore.ps1 -Mode '${{ matrix.mode }}' -Output artifacts/contrast-restore/result.json
