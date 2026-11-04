@@ -66,7 +66,87 @@ public sealed partial class MainWindow : Window
                 }
                 await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "metric", environment = RuntimeEnvironment() }));
             }
+            else if (args.Contains("--smoke-labels"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(Labels);
+                    await Labels.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder, CatalogRoot);
+                    await CaptureFixtureAsync(Labels, Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "label", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-loading-spinner"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(LoadingSpinners);
+                    await LoadingSpinners.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark);
+                    await CaptureFixtureAsync(LoadingSpinners, Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "loading-spinner", environment = RuntimeEnvironment() }));
+            }
             else if (args.Contains("--smoke-brush-alpha")) await RunBrushAlphaProbeAsync(folder);
+            else if (args.Contains("--smoke-dialog-close")) await RunDialogCloseButtonsAsync(folder);
+            else if (args.Contains("--smoke-field")) await RunFieldsAsync(folder);
+            else if (args.Contains("--smoke-admin-shell")) await RunAdminShellsAsync(folder);
+            else if (args.Contains("--smoke-admin-shell-diagnostic")) await RunAdminShellsAsync(folder, diagnosticOnly: true);
+            else if (args.Contains("--smoke-admin-shell-text-diagnostic")) await RunAdminShellTextDiagnosticAsync(folder);
+            else if (args.Contains("--smoke-page-frame")) await RunPageFramesAsync(folder);
+            else if (args.Contains("--smoke-detail-layout")) await RunDetailLayoutsAsync(folder);
+            else if (args.Contains("--smoke-panel-layout")) await RunPanelLayoutsAsync(folder);
+            else if (args.Contains("--smoke-feed-grid")) await RunFeedGridsAsync(folder);
+            else if (args.Contains("--smoke-slider")) await RunSlidersAsync(folder);
+            else if (args.Contains("--smoke-theme-toggle")) await RunThemeTogglesAsync(folder);
+            else if (args.Contains("--smoke-pagination")) await RunPaginationsAsync(folder);
+            else if (args.Contains("--smoke-pagination-motion")) await RunPaginationMotionAsync(folder);
+            else if (args.Contains("--smoke-collection-filters")) await RunCollectionFiltersAsync(folder);
+            else if (args.Contains("--smoke-nav-menu")) await RunNavMenuAsync(folder);
+            else if (args.Contains("--smoke-footer-foreground")) await RunFooterForegroundAsync(folder);
+            else if (args.Contains("--smoke-footer")) await RunFooterAsync(folder);
+            else if (args.Contains("--smoke-panel")) await RunPanelsAsync(folder);
+            else if (args.Contains("--smoke-button-group")) await RunButtonGroupForegroundAsync(folder);
+            else if (args.Contains("--smoke-icon-button"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(IconButtons);
+                    using var iconInput = new NativeInputSession(CatalogRoot.XamlRoot, folder, "icon-button-" + theme);
+                    var heading = (FrameworkElement)((StackPanel)IconButtons.Content).Children[0];
+                    await iconInput.AcquireAsync(heading); await iconInput.MoveAsync(heading);
+                    await IconButtons.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark);
+                    await IconButtons.VerifyForegroundInputAsync(iconInput);
+                    await CaptureFixtureAsync(IconButtons, Path.Combine(folder, $"icon-button-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "icon-button", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-buttons"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(Buttons);
+                    using var buttonInput = new NativeInputSession(CatalogRoot.XamlRoot, folder, "buttons-" + theme);
+                    var heading = (FrameworkElement)((StackPanel)Buttons.Content).Children[0];
+                    await buttonInput.AcquireAsync(heading); await buttonInput.MoveAsync(heading);
+                    await Buttons.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark);
+                    await Buttons.VerifyForegroundInputAsync(buttonInput);
+                    await CaptureFixtureAsync(Buttons, Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "buttons", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-tabs-reference"))
+                await RunTabsReferenceAsync(folder);
+            else if (args.Contains("--smoke-tabs"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(Tabs);
+                    await Tabs.VerifyAsync(theme, folder);
+                    await CaptureFixtureAsync(Tabs, Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "tabs", environment = RuntimeEnvironment() }));
+            }
             else if (args.Contains("--smoke-textarea")) await RunTextareasAsync(folder);
             else if (args.Contains("--smoke-textarea-font")) await RunTextareaFontProbeAsync(folder);
             else if (args.Contains("--smoke-textarea-resize")) await RunTextareaResizeAsync(folder);
@@ -90,7 +170,27 @@ public sealed partial class MainWindow : Window
             }
             else if(args.Contains("--smoke-accordion-reference"))await RunAccordionsAsync(folder);
             else if(args.Contains("--smoke-empty"))await RunEmptiesAsync(folder);
+            else if(args.Contains("--smoke-progress-milestone"))
+            {
+                if(new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+                    throw new InvalidOperationException("Progress reduced-motion milestone requires animations already disabled; no OS setting is changed.");
+                foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
+                {
+                    CatalogRoot.RequestedTheme=theme;
+                    await SelectFixtureAsync(Progress);
+                    await Progress.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder,"progress-milestone.json"),
+                    JsonSerializer.Serialize(new{passed=true,themes=new[]{"Light","Dark"},sizes=3,variants=4,
+                        animationsEnabled=new Windows.UI.ViewManagement.UISettings().AnimationsEnabled,
+                        passiveKeyboardPointerFocus=true,environment=RuntimeEnvironment()}));
+                await File.WriteAllTextAsync(Path.Combine(folder,"result.json"),
+                    JsonSerializer.Serialize(new{passed=true,component="progress-milestone",environment=RuntimeEnvironment()}));
+            }
             else if(args.Contains("--smoke-progress-stack"))await RunProgressStacksAsync(folder);
+            else if(args.Contains("--smoke-progress-stack-text"))await RunProgressStacksAsync(folder,unicode:true);
+            else if(args.Contains("--smoke-progress-stack-accessibility"))await RunProgressStackAccessibilityAsync(folder);
+            else if(args.Contains("--smoke-icon-badge-milestone"))await RunIconBadgeAsync(folder, milestoneOnly: true);
             else if(args.Contains("--smoke-icon-badge"))await RunIconBadgeAsync(folder);
             else if(args.Contains("--smoke-accordion-scalars"))await RunAccordionScalarsAsync(folder);
             else if(args.Contains("--smoke-accordion-continuity"))await RunAccordionContinuityAsync(folder);
@@ -339,14 +439,44 @@ public sealed partial class MainWindow : Window
                 foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
                 {
                     await SelectFixtureAsync(Foundation); CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(Checkboxes);
-                    await Checkboxes.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await Checkboxes.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder, CatalogRoot);
                     await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
                 }
                 await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "checkboxes", environment = RuntimeEnvironment() }));
             }
             else if (args.Contains("--smoke-activity")) await RunActivitySmokeAsync(folder);
+            else if (args.Contains("--smoke-feed-item")) await RunFeedItemSmokeAsync(folder);
+            else if (args.Contains("--smoke-toggles")) await RunToggleSmokeAsync(folder);
+            else if (args.Contains("--smoke-toggle-group")) await RunToggleGroupSmokeAsync(folder);
             else if (args.Contains("--smoke-attention")) await RunAttentionSmokeAsync(folder);
             else if (args.Contains("--smoke-notifications")) await RunNotificationSmokeAsync(folder);
+            else if (args.Contains("--smoke-media-library-foreground")) await RunMediaLibraryForegroundAsync(folder);
+            else if (args.Contains("--smoke-navigation-menu-foreground")) await RunNavigationMenuForegroundAsync(folder);
+            else if (args.Contains("--smoke-menubar-foreground")) await RunMenubarForegroundAsync(folder);
+            else if (args.Contains("--smoke-select-foreground")) await RunSelectForegroundAsync(folder);
+            else if (args.Contains("--smoke-input-pointer-foreground")) await RunInputPointerForegroundAsync(folder);
+            else if (args.Contains("--smoke-popover-foreground")) await RunPopoverForegroundAsync(folder);
+            else if (args.Contains("--smoke-skeletons"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Skeletons);
+                    await Skeletons.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "skeletons", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-cards"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Cards);
+                    await Cards.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await CaptureFixtureAsync(Cards, Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "cards", environment = RuntimeEnvironment() }));
+            }
             else if (args.Contains("--smoke-presentation")) await RunPresentationSmokeAsync(folder);
             else if (args.Contains("--smoke-chart-theme")) await RunChartThemeSmokeAsync(folder);
             else if (args.Contains("--smoke-line-chart")) await RunLineChartSmokeAsync(folder);
@@ -534,6 +664,110 @@ public sealed partial class MainWindow : Window
                 await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "stat-card", environment = RuntimeEnvironment() }));
             }
             else if (args.Contains("--smoke-font-audit")) await RunFontAuditAsync(folder);
+            else if (args.Contains("--smoke-auth-shell"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(AuthShells);
+                    await AuthShells.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "auth-shell", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-app-shell"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(AppShells);
+                    await AppShells.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "app-shell", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-admin-shell-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(AdminShells);
+                    await AdminShells.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "admin-shell-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-header-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Headers);
+                    await Headers.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                    await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "header-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-hover-card-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(HoverCards);
+                    await HoverCards.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "hover-card-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-alert-dialog-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(AlertDialogs);
+                    await AlertDialogs.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "alert-dialog-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-edge-dialog-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(EdgeDialogs);
+                    await EdgeDialogs.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "edge-dialog-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-dropdown-menu-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Menus);
+                    await Menus.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "dropdown-menu-input", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-eyebrows"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Eyebrows);
+                    await Eyebrows.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "eyebrows", environment = RuntimeEnvironment() }));
+            }
+            else if (args.Contains("--smoke-sonner-input"))
+            {
+                foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+                {
+                    CatalogRoot.RequestedTheme = theme;
+                    await SelectFixtureAsync(Sonners);
+                    await Sonners.VerifyInputAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+                }
+                await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "sonner-input", environment = RuntimeEnvironment() }));
+            }
             else if (args.Contains("--smoke-dashboard-grid"))
             {
                 foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
@@ -652,7 +886,8 @@ public sealed partial class MainWindow : Window
         foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
         {
             await SelectFixtureAsync(Foundation);CatalogRoot.RequestedTheme=theme;await SelectFixtureAsync(Notifications);
-            await Notifications.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder);
+            await Notifications.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder,CatalogRoot);
+            await Notifications.VerifyPhysicalAsync(theme,folder);
             await CaptureAsync(Path.Combine(folder,$"catalog-{theme.ToString().ToLowerInvariant()}.png"));
         }
         await File.WriteAllTextAsync(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed=true,component="notifications",environment=RuntimeEnvironment()}));
@@ -672,17 +907,51 @@ public sealed partial class MainWindow : Window
         foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
         {
             await SelectFixtureAsync(Foundation);CatalogRoot.RequestedTheme=theme;await SelectFixtureAsync(ActivityItems);
-            await ActivityItems.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder);
+            await ActivityItems.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder,CatalogRoot);
             await CaptureAsync(Path.Combine(folder,$"catalog-{theme.ToString().ToLowerInvariant()}.png"));
         }
         await File.WriteAllTextAsync(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed=true,component="activity",environment=RuntimeEnvironment()}));
+    }
+    private async Task RunFeedItemSmokeAsync(string folder)
+    {
+        foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
+        {
+            await SelectFixtureAsync(Foundation);CatalogRoot.RequestedTheme=theme;await SelectFixtureAsync(FeedItems);
+            await FeedItems.VerifyAsync(theme,folder);
+            await CaptureAsync(Path.Combine(folder,$"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+        }
+        await File.WriteAllTextAsync(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed=true,component="feed-item",environment=RuntimeEnvironment()}));
+    }
+    private async Task RunToggleSmokeAsync(string folder)
+    {
+        foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+        {
+            await SelectFixtureAsync(Foundation); CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(Toggles);
+            await Toggles.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark);
+            await Toggles.VerifyPhysicalAsync(theme, folder);
+            await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+        }
+        await File.WriteAllTextAsync(Path.Combine(folder, "result.json"),
+            JsonSerializer.Serialize(new { passed = true, component = "toggles", environment = RuntimeEnvironment() }));
+    }
+    private async Task RunToggleGroupSmokeAsync(string folder)
+    {
+        foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+        {
+            await SelectFixtureAsync(Foundation); CatalogRoot.RequestedTheme = theme; await SelectFixtureAsync(ToggleGroups);
+            await ToggleGroups.VerifyAsync();
+            await ToggleGroups.VerifyPhysicalAsync(theme, folder);
+            await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
+        }
+        await File.WriteAllTextAsync(Path.Combine(folder, "result.json"),
+            JsonSerializer.Serialize(new { passed = true, component = "toggle-group", environment = RuntimeEnvironment() }));
     }
     private async Task RunSwitchSmokeAsync(string folder)
     {
         foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
         {
             await SelectFixtureAsync(Foundation);CatalogRoot.RequestedTheme=theme;await SelectFixtureAsync(Switches);
-            await Switches.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder,physicalInput:true);
+            await Switches.VerifyAsync(theme==ElementTheme.Light?BleeckerColorScheme.Light:BleeckerColorScheme.Dark,folder,CatalogRoot,physicalInput:true);
             await CaptureAsync(Path.Combine(folder,$"catalog-{theme.ToString().ToLowerInvariant()}.png"));
         }
         await File.WriteAllTextAsync(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed=true,component="switches",environment=RuntimeEnvironment()}));
@@ -744,7 +1013,7 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(Foundation);
             CatalogRoot.RequestedTheme = theme;
             await SelectFixtureAsync(Tooltips);
-            await Tooltips.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+            await Tooltips.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder, CatalogRoot);
             await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
         }
         await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "tooltips", environment = RuntimeEnvironment() }));
@@ -758,7 +1027,7 @@ public sealed partial class MainWindow : Window
             CatalogRoot.RequestedTheme = theme;
             await Task.Delay(250);
             CatalogRoot.UpdateLayout();
-            await Inputs.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder);
+            await Inputs.VerifyAsync(theme == ElementTheme.Light ? BleeckerColorScheme.Light : BleeckerColorScheme.Dark, folder, CatalogRoot);
             await CaptureAsync(Path.Combine(folder, $"catalog-{theme.ToString().ToLowerInvariant()}.png"));
         }
         await File.WriteAllTextAsync(Path.Combine(folder, "result.json"), JsonSerializer.Serialize(new { passed = true, component = "input", environment = RuntimeEnvironment() }));
@@ -806,7 +1075,7 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(LoadingSpinners);
             await LoadingSpinners.VerifyAsync(scheme);
             await SelectFixtureAsync(Cards);
-            await Cards.VerifyAsync(scheme);
+            await Cards.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Skeletons);
             await Skeletons.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Avatars);
@@ -820,7 +1089,7 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(Menus);
             await Menus.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Notifications);
-            await Notifications.VerifyAsync(scheme, folder);
+            await Notifications.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(Alerts);
             await Alerts.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(BrandLockups);
@@ -828,7 +1097,7 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(BauhausBackgrounds);
             await BauhausBackgrounds.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(ActivityItems);
-            await ActivityItems.VerifyAsync(scheme, folder);
+            await ActivityItems.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(AttentionSurfaces);
             await AttentionSurfaces.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(ChartThemes);
@@ -897,13 +1166,13 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(Metrics);
             await Metrics.VerifyAsync(scheme,folder);
             await SelectFixtureAsync(Tooltips);
-            await Tooltips.VerifyAsync(scheme, folder);
+            await Tooltips.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(FieldHelp);
             await FieldHelp.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Labels);
-            await Labels.VerifyAsync(scheme, folder);
+            await Labels.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(Inputs);
-            await Inputs.VerifyAsync(scheme, folder);
+            await Inputs.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(Textareas);
             await Textareas.VerifyAsync(scheme, folder, ComponentSearch);
             await SelectFixtureAsync(DateControls);
@@ -915,13 +1184,13 @@ public sealed partial class MainWindow : Window
             await SelectFixtureAsync(Progress);
             await Progress.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Checkboxes);
-            await Checkboxes.VerifyAsync(scheme, folder);
+            await Checkboxes.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(RadioGroups);
             await RadioGroups.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Accordions);
             await Accordions.VerifyAsync(scheme, folder);
             await SelectFixtureAsync(Switches);
-            await Switches.VerifyAsync(scheme, folder);
+            await Switches.VerifyAsync(scheme, folder, CatalogRoot);
             await SelectFixtureAsync(Contrast);
             await Contrast.VerifyKeyboardEntryAsync(folder, scheme);
             foreach (var (fixture, name) in new (FrameworkElement Fixture, string Name)[]

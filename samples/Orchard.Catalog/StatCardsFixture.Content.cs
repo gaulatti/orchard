@@ -9,7 +9,7 @@ public sealed partial class StatCardsFixture
 {
     private async Task VerifyContentAsync(Grid host,NativeInputSession input,string folder,BleeckerColorScheme scheme)
     {
-        using var reference=JsonDocument.Parse(typeof(StatCardsFixture).Assembly.GetManifestResourceStream("Orchard.Catalog.Reference.StatCardContent.json")!);
+        using var reference=JsonDocument.Parse(CatalogReferenceResources.Open(typeof(StatCardsFixture).Assembly, "Orchard.Catalog.Reference.StatCardContent.json")!);
         var reports=new List<object>();var failures=new List<string>();
         foreach(var sample in reference.RootElement.GetProperty("cases").EnumerateArray().Where(item=>item.GetProperty("scheme").GetString()==scheme.ToString()))
         {
@@ -55,7 +55,7 @@ public sealed partial class StatCardsFixture
         var pixels=(await decoder.GetPixelDataAsync(Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,Windows.Graphics.Imaging.BitmapAlphaMode.Straight,new Windows.Graphics.Imaging.BitmapTransform(),Windows.Graphics.Imaging.ExifOrientationMode.IgnoreExifOrientation,Windows.Graphics.Imaging.ColorManagementMode.DoNotColorManage)).DetachPixelData();
         var name=id.StartsWith("title",StringComparison.Ordinal)?"PART_Title":id.StartsWith("description",StringComparison.Ordinal)?"PART_Description":"PART_Value";
         var text=input.ScreenBounds(Part<TextBlock>(card,name));var lead=input.ScreenBounds(Part<StackPanel>(card,"PART_Lead"));var icon=input.ScreenBounds(Part<Border>(card,"PART_Icon"));var bounds=input.ScreenBounds(card);
-        var fill=((SolidColorBrush)card.Background).Color;var outside=((SolidColorBrush)((Grid)XamlRoot.Content).Background).Color;
+        var fill=((SolidColorBrush)card.Background).Color;var outside=((SolidColorBrush)(CatalogFixtureRoot.From(XamlRoot)).Background).Color;
         int Changed(double left,double right,Windows.UI.Color background)
         {
             var count=0;

@@ -10,13 +10,34 @@ namespace Orchard.Catalog;
 public sealed partial class InputsFixture : UserControl
 {
     public InputsFixture() => InitializeComponent();
+    private bool styledGeometryApplied;
 
-    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder)
+    private void OnStyledGeometryLoaded(object sender, RoutedEventArgs args)
+    {
+        if (styledGeometryApplied) return;
+        LargeInput.ApplyTemplate();
+        var template = LargeInput.Template ?? throw new InvalidOperationException("The Input style example requires the branded template.");
+        var textBoxStyle = new Style { TargetType = typeof(TextBox) };
+        textBoxStyle.Setters.Add(new Setter(Control.FontSizeProperty, 21d));
+        textBoxStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(20, 0, 26, 0)));
+        textBoxStyle.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 29d));
+        var inputStyle = new Style { TargetType = typeof(BleeckerInput), BasedOn = textBoxStyle };
+        inputStyle.Setters.Add(new Setter(Control.TemplateProperty, template));
+        styledGeometryApplied = true;
+        StyledGeometryInput.Style = inputStyle;
+    }
+
+    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder, FrameworkElement themeRoot)
     {
         StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         await MainWindow.AwaitPresentationAsync(this);
+        Require(ReferenceEquals(PointerThemeOwner(), themeRoot), "The manual Input pointer demo targets a different theme owner.");
         UpdateLayout();
         Require(SmallInput.ActualHeight == 36 && MediumInput.ActualHeight == 40 && LargeInput.ActualHeight == 44, "Input size heights differ from the reference.");
+        Require(CallerGeometryInput.FontSize == 20 && CallerGeometryInput.Padding == new Thickness(24, 0, 28, 0) && CallerGeometryInput.MinHeight == 32,
+            "The catalog Input replaced caller-owned font, padding or minimum height.");
+        Require(StyledGeometryInput.FontSize == 21 && StyledGeometryInput.Padding == new Thickness(20, 0, 26, 0) && StyledGeometryInput.MinHeight == 29,
+            "The catalog Input replaced caller-owned TextBox base-style geometry.");
         Require(new[]{SmallInput,MediumInput,LargeInput,IconsInput,ErrorInput,DisabledInput,DisabledErrorInput,ReadOnlyInput}
             .All(control=>Find<Border>(control,"BorderElement").BackgroundSizing==BackgroundSizing.OuterBorderEdge),
             "Input backgrounds do not extend beneath their source translucent borders.");
@@ -32,6 +53,7 @@ public sealed partial class InputsFixture : UserControl
         Require(IconsInput.Padding.Left == 40 && IconsInput.Padding.Right == 40, "Adornments overlap the text inset.");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(MediumInput);
         Require(peer.GetAutomationControlType() == AutomationControlType.Edit && peer.GetName() == "Search channels", "Input lost native edit semantics.");
+        Require(!FrameworkElementAutomationPeer.CreatePeerForElement(ErrorInput).IsDataValidForForm(), "The catalog error Input lost invalid form metadata.");
         // Native TextBox patterns are exposed to external UIA clients, not managed IValueProvider.
         MediumInput.Text = "Consumer update";
         MediumInput.Select(0, 8);
@@ -52,7 +74,7 @@ public sealed partial class InputsFixture : UserControl
         ReadOnlyInput.Focus(FocusState.Keyboard);
         VerifyDynamicGeometry();
         await VerifyDisabledErrorAsync(scheme, folder);
-        await VerifyLiveThemesAsync(scheme, folder);
+        await VerifyLiveThemesAsync(scheme, folder, themeRoot);
         await VerifyMotionAsync(scheme, folder);
         await VerifyShadowLifecycleAsync();
         await VerifyTypographyAsync(scheme, folder);
@@ -66,7 +88,7 @@ public sealed partial class InputsFixture : UserControl
         await MainWindow.CaptureElementAsync(this, System.IO.Path.Combine(folder, $"inputs-{scheme}.png"));
     }
 
-    private async Task VerifyLiveThemesAsync(BleeckerColorScheme scheme, string folder)
+    private async Task VerifyLiveThemesAsync(BleeckerColorScheme scheme, string folder, FrameworkElement host)
     {
         using var input = new NativeInputSession(XamlRoot, folder, $"input-theme-{scheme}");
         await input.AcquireAsync(Heading);
@@ -92,7 +114,6 @@ public sealed partial class InputsFixture : UserControl
         finally { EnabledPointerOccluder.Visibility = Visibility.Collapsed; }
         await input.MoveAsync(Heading);
         await AwaitAsync(() => Hex(mediumBorder.BorderBrush) == restBorder, "Enabled Input did not leave its physical hover palette.");
-        var host = (FrameworkElement)XamlRoot.Content;
         var originalTheme = host.RequestedTheme;
         var originalText = ErrorInput.Text;
         var alternate = scheme == BleeckerColorScheme.Light ? BleeckerColorScheme.Dark : BleeckerColorScheme.Light;
@@ -165,12 +186,18 @@ public sealed partial class InputsFixture : UserControl
         await AwaitAsync(() => Shadow(input)?.IsVisible == true, "Resized input did not restore its shadow.");
         CheckRestShadow(input, 180, 44);
         var shadowHost = Find<Grid>(input, "InputShadowHost");
-        panel.Children.Remove(input);
-        await AwaitAsync(() => !input.IsLoaded && ElementCompositionPreview.GetElementChildVisual(shadowHost) is null, "Unloaded input retained its shadow visual.");
-        panel.Children.Add(input);
-        UpdateLayout();
-        await AwaitAsync(() => input.IsLoaded && Shadow(input) is not null, "Reloaded input did not restore its shadow.");
-        CheckRestShadow(input, 180, 44);
+        for (var remount = 1; remount <= 2; remount++)
+        {
+            panel.Children.Remove(input);
+            await AwaitAsync(() => !input.IsLoaded && ElementCompositionPreview.GetElementChildVisual(shadowHost) is null,
+                $"Unloaded input retained its shadow visual on remount {remount}.");
+            panel.Children.Add(input);
+            UpdateLayout();
+            await AwaitAsync(() => input.IsLoaded && Shadow(input) is not null,
+                $"Reloaded input did not restore its shadow on remount {remount}.",
+                () => $"loaded={input.IsLoaded}; host={shadowHost.ActualWidth}x{shadowHost.ActualHeight}; childVisual={ElementCompositionPreview.GetElementChildVisual(shadowHost)?.GetType().Name ?? "null"}");
+            CheckRestShadow(input, 180, 44);
+        }
         panel.Children.Remove(input);
         UpdateLayout();
 

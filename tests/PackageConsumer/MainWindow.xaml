@@ -3,14 +3,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:orchard="using:Orchard"
     Title="Orchard package consumer">
+    <orchard:BleeckerModalHost RequestedTheme="{Binding ElementName=Root, Path=RequestedTheme}">
     <Grid x:Name="Root" Background="{ThemeResource BleeckerBackgroundBrush}" Loaded="OnLoaded">
         <Grid.Resources>
+            <DataTemplate x:Key="ConsumerTabLink" x:DataType="orchard:BleeckerTabLinkContext">
+                <Button Content="{x:Bind Content}" Command="{x:Bind Command}" Style="{x:Bind Style}" AutomationProperties.Name="{x:Bind Label}" />
+            </DataTemplate>
             <DataTemplate x:Key="ConsumerSidebarLink" x:DataType="orchard:BleeckerSidebarLinkContext">
                 <HyperlinkButton Content="{x:Bind Content, Mode=OneWay}" Style="{x:Bind Style}" Command="{x:Bind Command}" Tag="{x:Bind Item, Mode=OneWay}" AutomationProperties.Name="{x:Bind Label, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind Href, Mode=OneWay}" />
             </DataTemplate>
             <DataTemplate x:Key="ConsumerBreadcrumbLink"><Button Content="{Binding Label}" Style="{StaticResource BleeckerSecondaryButtonStyle}" /></DataTemplate>
             <Style x:Key="ConsumerCardStyle" TargetType="orchard:BleeckerCard">
                 <Setter Property="CornerRadius" Value="20,8,4,16" />
+            </Style>
+            <Style x:Key="ConsumerPaddingCardStyle" TargetType="orchard:BleeckerCard">
+                <Setter Property="Padding" Value="7" />
             </Style>
             <!-- Consumer-owned Lucide 0.563.0 Save geometry; see the package's Lucide notice. -->
             <Style x:Key="SaveIcon" TargetType="ContentControl">
@@ -30,13 +37,78 @@
             </NavigationView.MenuItems>
             <orchard:BleeckerCard x:Name="PackageCard" Style="{StaticResource ConsumerCardStyle}" Margin="32" MaxWidth="640" PaddingSize="Small" Variant="Elevated">
             <StackPanel Spacing="16">
+                <orchard:BleeckerThemeToggle x:Name="PackageThemeToggle"/>
+                <orchard:BleeckerButton x:Name="PackageAction" Content="Package component" Click="OnSave" />
+                <orchard:BleeckerButtonGroup x:Name="PackageGroupedActions" HorizontalAlignment="Left"
+                                            AutomationProperties.Name="Independent review actions">
+                    <orchard:BleeckerButton x:Name="PackageGroupReview" Content="Review" Click="OnGroupAction"
+                                            AutomationProperties.Name="Review locally" />
+                    <orchard:BleeckerButton x:Name="PackageGroupArchive" Content="Archive" Click="OnGroupAction"
+                                            AutomationProperties.Name="Archive locally" />
+                    <orchard:BleeckerButton Content="Unavailable" IsEnabled="False" />
+                </orchard:BleeckerButtonGroup>
+                <TextBlock x:Name="PackageGroupResult" Text="No grouped action yet"
+                           Style="{StaticResource BleeckerBodyStyle}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="Result" Text="Ready" Style="{StaticResource BleeckerBodyStyle}" />
+                <orchard:BleeckerLabel x:Name="PackageFieldLabel" Content="Title" Target="{Binding ElementName=Input}" />
+                <orchard:BleeckerInput x:Name="Input" Text="Harbor update" />
+                <orchard:BleeckerLabel x:Name="PackageRichLabel" AutomationProperties.Name="Consumer coverage actions" Target="{Binding ElementName=PackageRichInput}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Coverage" />
+                        <Button x:Name="PackageRichHelp" Content="Help" Click="OnRichLabelAction" Style="{StaticResource BleeckerSecondaryButtonStyle}" />
+                        <Button x:Name="PackageRichPointer" Content="Pointer action" IsTabStop="False" Click="OnRichLabelAction" Style="{StaticResource BleeckerSecondaryButtonStyle}" />
+                    </StackPanel>
+                </orchard:BleeckerLabel>
+                <orchard:BleeckerInput x:Name="PackageRichInput" Text="Local coverage" />
+                <TextBlock x:Name="PackageRichResult" Text="No rich label action yet" Style="{StaticResource BleeckerBodyStyle}" />
+                <orchard:BleeckerLabel x:Name="PackageDisabledTargetLabel" Content="Unavailable title" Target="{Binding ElementName=PackageDisabledTargetInput}" />
+                <orchard:BleeckerInput x:Name="PackageDisabledTargetInput" Text="Protected draft" IsEnabled="False" />
+                <orchard:BleeckerTabs x:Name="PackageTabs" Width="480" Stretch="True" ActiveTab="overview" AutomationProperties.Name="Package tabs" />
+                <orchard:BleeckerDialogCloseButton x:Name="PackageClose" AutomationProperties.Name="Close package preview" />
+                <orchard:BleeckerField x:Name="PackageField" Label="Consumer field" Required="True" Description="Consumer description" Error="Consumer error" Width="320" HorizontalAlignment="Left">
+                    <orchard:BleeckerInput x:Name="PackageFieldInput" Text="Independent Field"/>
+                </orchard:BleeckerField>
+                <orchard:BleeckerPageFrame x:Name="PackagePageFrame" FrameWidth="Reading" VerticalSpacing="Compact">
+                    <orchard:BleeckerInput x:Name="PackagePageFrameInput" Text="Independent page boundary"/>
+                </orchard:BleeckerPageFrame>
+                <orchard:BleeckerDetailLayout x:Name="PackageDetailLayout" Width="500" Sticky="False" SideRailLabel="Consumer related details">
+                    <orchard:BleeckerDetailLayout.SideRail>
+                        <orchard:BleeckerInput x:Name="PackageDetailRail" Text="Independent rail"/>
+                    </orchard:BleeckerDetailLayout.SideRail>
+                    <orchard:BleeckerInput x:Name="PackageDetailMain" Text="Independent main"/>
+                </orchard:BleeckerDetailLayout>
+                <orchard:BleeckerPanel x:Name="PackagePanel" Title="Package panel" Count="0" Width="500" Height="180">
+                    <orchard:BleeckerPanel.Filter><orchard:BleeckerInput x:Name="PackagePanelFilter" Text="Independent filter"/></orchard:BleeckerPanel.Filter>
+                    <orchard:BleeckerPanel.Toolbar><orchard:BleeckerButton x:Name="PackagePanelAction" Content="Independent panel action"/></orchard:BleeckerPanel.Toolbar>
+                    <Grid x:Name="PackagePanelBody" Height="320"><orchard:BleeckerInput x:Name="PackagePanelInput" Text="Independent Panel" VerticalAlignment="Top"/></Grid>
+                </orchard:BleeckerPanel>
+                <orchard:BleeckerPanelLayout x:Name="PackagePanelLayout" Width="600" Height="360">
+                    <orchard:BleeckerPanel x:Name="PackagePanelFixed" Title="Fixed" Width="200"><orchard:BleeckerInput x:Name="PackageLayoutInput" Text="Independent layout"/></orchard:BleeckerPanel>
+                    <orchard:BleeckerPanelColumn x:Name="PackagePanelColumn" Grow="True">
+                        <orchard:BleeckerPanel x:Name="PackagePanelTop" Title="Fixed height" Height="100"/>
+                        <orchard:BleeckerPanel x:Name="PackagePanelBottom" Title="Growing height" Grow="True"><orchard:BleeckerButton x:Name="PackageLayoutAction" Content="Independent layout action"/></orchard:BleeckerPanel>
+                    </orchard:BleeckerPanelColumn>
+                </orchard:BleeckerPanelLayout>
+                <orchard:BleeckerPanelLayout x:Name="PackageGenericLayout" Width="500" Height="60">
+                    <Border Width="120"/>
+                    <Border x:Name="PackageAttachedGrowth" orchard:BleeckerPanelLayout.Grow="True"/>
+                </orchard:BleeckerPanelLayout>
+                <orchard:BleeckerFeedGrid x:Name="PackageFeedGrid" Width="724">
+                    <orchard:BleeckerInput x:Name="PackageFeedInput" Text="Independent feed grid" Height="40" HorizontalAlignment="Stretch"/>
+                    <orchard:BleeckerButton x:Name="PackageFeedAction" Content="Independent grid action" Height="40" HorizontalAlignment="Stretch"/>
+                </orchard:BleeckerFeedGrid>
+                <orchard:BleeckerSlider x:Name="PackageSlider" Label="Independent range" Value="25.3" Step="10" ShowValue="True" Width="320" AutomationProperties.Name="Independent range"/>
+                <orchard:BleeckerTabs x:Name="PackageTabLinks" Width="480" Variant="Enclosed" LinkTemplate="{StaticResource ConsumerTabLink}" AutomationProperties.Name="Package tab links" />
                 <orchard:BleeckerStatusBadge x:Name="PackageStatus" Label="LOCAL" Variant="Info" Description="Independent package preview" />
                 <orchard:BleeckerErrorState x:Name="PackageErrorState" Width="320" HorizontalAlignment="Left" Title="Independent archive unavailable" Description="Consumer-owned failure" RetryLabel="Retry archive" />
                 <orchard:BleeckerPageHeader x:Name="PackagePageHeader" Width="320" HorizontalAlignment="Left" Title="Independent editorial" Description="Consumer-owned page summary" BackHref="#consumer-editorial" />
                 <orchard:BleeckerSectionHeader x:Name="PackageSectionHeader" Width="320" HorizontalAlignment="Left" Title="Independent section" Eyebrow="Workspace" Description="Consumer-owned section summary" />
                 <orchard:BleeckerAttentionSurface x:Name="PackageAttention" Hue="210" Intensity="5" Width="320" Height="120" Content="" HorizontalAlignment="Left" />
                 <orchard:BleeckerAttentionSurface x:Name="PackageAttentionAction" Element="Button" Hue="48" Intensity="8" Width="320" Content="Independent surface action" Click="OnSave" HorizontalAlignment="Left" />
-                <orchard:BleeckerSkeleton x:Name="PackageSkeleton" Width="160" Height="16" HorizontalAlignment="Left" />
+                <orchard:BleeckerSkeleton x:Name="PackageSkeleton" Width="160" Height="16" HorizontalAlignment="Left">
+                    <TextBlock Text="Caller-owned skeleton content" FontSize="8" />
+                </orchard:BleeckerSkeleton>
                 <orchard:BleeckerSkeletonCard x:Name="PackageSkeletonCard" Width="320" Rows="0" HorizontalAlignment="Left" />
                 <orchard:BleeckerSkeletonTable x:Name="PackageSkeletonTable" Width="320" Rows="0" Columns="2" HorizontalAlignment="Left" />
                 <StackPanel Orientation="Horizontal" Spacing="16">
@@ -64,8 +136,6 @@
                 <orchard:BleeckerBrandLockup x:Name="PackageBrand" Href="/consumer?keep=%2F#section" BrandName="Consumer studio" />
                 <orchard:BleeckerBauhausBackground x:Name="PackageBauhaus" Type="Pompeii" Width="192" Height="96" />
                 <orchard:BleeckerActivityItem x:Name="PackageActivity" Init="Alice Harbor" Title="Consumer-owned activity" Time="opaque time / 07:03" />
-                <orchard:BleeckerLabel x:Name="PackageFieldLabel" Content="Title" Target="{Binding ElementName=Input}" />
-                <orchard:BleeckerInput x:Name="Input" Text="Harbor update" />
                 <orchard:BleeckerFieldHelpTooltip x:Name="PackageHelp" Text="Use a concise title for this fictional item." HorizontalAlignment="Left" />
                 <ComboBox Header="Category" SelectedIndex="0" Style="{StaticResource BleeckerComboBoxStyle}">
                     <ComboBoxItem Content="Local" />
@@ -139,7 +209,6 @@
                 <orchard:BleeckerStatCard x:Name="PackageStatCard" Title="Independent statistic" Value="42" Description="Consumer-owned summary" Width="320" HorizontalAlignment="Left">
                     <orchard:BleeckerStatCard.Trend><orchard:BleeckerStatTrend Value="+2%" Direction="Neutral" /></orchard:BleeckerStatCard.Trend>
                 </orchard:BleeckerStatCard>
-                <orchard:BleeckerButton x:Name="PackageAction" Content="Package component" Click="OnSave" />
                 <orchard:BleeckerSearchInput x:Name="PackageSearch" Text="Independent search" PlaceholderText="Search catalogue" ClearRequested="ClearPackageSearch" AutomationProperties.Name="Independent search" />
                 <orchard:BleeckerTextarea x:Name="PackageTextarea" Text="Independent notes&#10;Second line" PlaceholderText="Write notes" AutomationProperties.Name="Independent notes" />
                 <orchard:BleeckerIconButton x:Name="PackageIcon" Click="OnSave" AutomationProperties.Name="Save with icon">
@@ -150,17 +219,23 @@
                     <orchard:BleeckerToggleGroupItem Value="list" Content="List" />
                     <orchard:BleeckerToggleGroupItem x:Name="PackageGridItem" Value="grid" Content="Grid" />
                 </orchard:BleeckerToggleGroup>
-                <TextBlock x:Name="Result" Text="Ready" Style="{StaticResource BleeckerBodyStyle}" />
                 <orchard:BleeckerMetric x:Name="PackageMetric" Value="1234567" Format="Compact" Language="en-US" Suffix=" reviews" />
                 <orchard:BleeckerKbd x:Name="PackageKeyboard" Content="Esc" />
                 <orchard:BleeckerEyebrow x:Name="PackageEyebrow" Content="Straße" Rule="True" />
                 <orchard:BleeckerProgress x:Name="PackageProgress" Value="65" ShowLabel="True" AutomationProperties.Name="Package progress" />
                 <orchard:BleeckerSwitch x:Name="PackageSwitch" Label="Package notifications" />
                 <orchard:BleeckerCheckbox x:Name="PackageCheckbox" Content="Package notifications" Description="Consumer-owned checkbox state" />
+                <orchard:BleeckerCard x:Name="PackagePaddingStyleCard" Style="{StaticResource ConsumerPaddingCardStyle}">
+                    <TextBlock Text="Consumer style padding" />
+                </orchard:BleeckerCard>
+                <orchard:BleeckerCard x:Name="PackageDefaultStyleCard" Style="{StaticResource ConsumerCardStyle}">
+                    <TextBlock Text="Consumer default padding" />
+                </orchard:BleeckerCard>
             </StackPanel>
             </orchard:BleeckerCard>
         </NavigationView>
         <orchard:BleeckerAlert x:Name="PackageAlert" Message="Independent fictional notice" Type="Success" Duration="0" IsOpen="False" />
         <orchard:BleeckerAlertContainer x:Name="PackageAlertHost" />
     </Grid>
+    </orchard:BleeckerModalHost>
 </Window>

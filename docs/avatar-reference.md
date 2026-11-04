@@ -1,5 +1,15 @@
 # Pinned Avatar contract
 
+For the 2026-10-29 x64 milestone, Avatar and AvatarGroup pass the five checks in
+[the acceptance contract](acceptance-contract.md). The packaged x64 hidden
+fixture passed 280 Light/Dark sizing and content states plus 32 group/lifecycle
+contracts, with zero focus or activation. The catalog presentation route and
+independent x64 package consumer passed. Four native 150% Light/Dark narrow/wide
+cases kept initials, empty silhouettes and five group circles within bounds.
+These controls are passive and define no animation. ARM64 remains build-only and
+runtime-unverified; raster/pixel parity is outside this milestone. Historical
+preview language below does not add acceptance gates.
+
 Producer: `src/components/avatar.tsx` at Bleecker
 `a86059013cd59684ce452849278ea81e734f2066`, SHA-256
 `e5cd2428aeddba94d2fca122ab21edf6e8e6238223c529cd2529266248fa2eb7`.
@@ -90,7 +100,8 @@ High contrast maps surfaces to system Window, text/rings to WindowText, and
 removes overflow shadows. Named images use the UIA Image role; initials and
 overflow expose text content; silhouettes and explicit empty-alt images are
 decorative. Consumers can supply an explicit AutomationProperties.Name.
-Narrator and real contrast-theme behavior still require verification.
+Component automation metadata and theme resources remain in scope. Narrator and
+OS contrast campaigns are excluded by the [current library scope](library-scope.md).
 
 ## Verification and remaining acceptance
 
@@ -127,6 +138,32 @@ The catalog resource-reference test rejects unknown Bleecker keys. Native checks
 also verify collection resolution after load, rejected direct null input, shared
 binding updates and retained overflow identity/elevation. Earlier startup and
 update failures are recorded in the runtime evidence page.
-Exact native/browser raster parity, contrast/Narrator, display/text scaling,
-constrained widths and consumer style/geometry overrides remain acceptance gaps.
+Complete native/browser visual review, display/text scaling, constrained widths
+and remaining image/customization acceptance stay open. Caller sizing and style
+precedence qualification is recorded below.
 Neither a successful build nor nonblank screenshots establishes visual acceptance.
+
+## Caller sizing
+
+`Width`, `Height` and `FontSize` remain caller-owned. Local values and bindings
+survive template application, `AvatarSize` changes and remounting, including a
+caller value equal to the current size default. Explicit styles, `BasedOn`
+setters and the nearest implicit avatar style take precedence over the size
+recipe. Clearing an override restores the applicable style or current size
+default. The empty silhouette's viewport uses 60% of each actual dimension;
+custom non-square avatars retain native uniform SVG scaling within that viewport.
+
+The catalog includes bound caller dimensions/font size and a non-square empty
+avatar. `--probe-hidden-avatar-sizing` qualifies five default sizes, bound/local
+and styled overrides, updates and clearing, templates/remounts, and retained
+default/styled group positions. It runs without desktop input. OS accessibility
+campaigns follow the exclusions in [library scope](library-scope.md).
+
+The current source, exact NuGet consumer and catalog archive hosts each pass
+280 sizing states and 32 caller/group lifecycle checks in Light/Dark and LTR/RTL.
+Each run records 1,757 isolation guards with zero focus or activation. The ten
+Light/LTR default initials/silhouette images across all five sizes are unchanged.
+These checks do not establish complete image, visual or platform acceptance.
+
+Caller automation-name overrides, including empty values and styles, follow
+[the shared metadata contract](automation-metadata.md).

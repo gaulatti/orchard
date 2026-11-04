@@ -14,6 +14,25 @@ public sealed partial class LabelsFixture : UserControl
         InitializeComponent();
         NestedAction.Click += OnNestedAction;
         PointerAction.Click += OnNestedAction;
+        AssociationEnabled.Toggled += (_, _) => UpdateAssociationDemo();
+        AssociationProducer.RegisterPropertyChangedCallback(TagProperty, (_, _) => UpdateAssociationDemo());
+        AssociationChange.Click += (_, _) =>
+        {
+            AssociationProducer.Tag = ReferenceEquals(AssociationProducer.Tag, AssociationOriginal) ? AssociationAlternate : AssociationOriginal;
+            UpdateAssociationDemo();
+        };
+        UpdateAssociationDemo();
+    }
+
+    private void UpdateAssociationDemo()
+    {
+        AssociationLabel.Target = AssociationEnabled.IsOn ? AssociationInput : null;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            var current = AutomationProperties.GetLabeledBy(AssociationInput);
+            var text = current is BleeckerLabel label ? label.Content as string : (current as TextBlock)?.Text;
+            AssociationResult.Text = "Input label: " + text;
+        });
     }
 
     private void OnNestedAction(object sender, RoutedEventArgs args)
@@ -22,7 +41,7 @@ public sealed partial class LabelsFixture : UserControl
         DispatcherQueue.TryEnqueue(() => NestedResult.Text = $"Nested actions: {nestedActions}; focus: {(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(XamlRoot) as FrameworkElement)?.Name}");
     }
 
-    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder)
+    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder, FrameworkElement themeRoot)
     {
         StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         await MainWindow.AwaitPresentationAsync(this);
@@ -54,13 +73,12 @@ public sealed partial class LabelsFixture : UserControl
         await AwaitAsync(() => nestedActions == actionCount + 1, "Non-tabbable nested button lost its consumer action.");
         await VerifyContentAsync();
         await VerifyAssociationLifecycleAsync();
-        await VerifyLiveAppearanceAsync(scheme);
+        await VerifyLiveAppearanceAsync(scheme, themeRoot);
         await MainWindow.CaptureElementAsync(this, System.IO.Path.Combine(folder, $"labels-{scheme}.png"));
     }
 
-    private async Task VerifyLiveAppearanceAsync(BleeckerColorScheme scheme)
+    private async Task VerifyLiveAppearanceAsync(BleeckerColorScheme scheme, FrameworkElement host)
     {
-        var host = (FrameworkElement)XamlRoot.Content;
         var original = host.RequestedTheme;
         var alternate = scheme == BleeckerColorScheme.Light ? BleeckerColorScheme.Dark : BleeckerColorScheme.Light;
         var width = EmailLabel.ActualWidth;

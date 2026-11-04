@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using System.Text.Json;
 
 namespace Orchard.Catalog;
 
@@ -41,7 +42,7 @@ public sealed partial class NotificationsFixture : UserControl
         InputTrace.Text = $"Keyboard evidence: {action}; focus: {name ?? focused?.GetType().Name ?? "none"}";
     }
 
-    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder)
+    internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder, FrameworkElement themeRoot)
     {
         Badge.Count = 3;
         foreach (var item in Badge.Items) item.IsUnread = item.Id != "3";
@@ -79,18 +80,18 @@ public sealed partial class NotificationsFixture : UserControl
         Require(new ButtonAutomationPeer(rows[0]).GetName() == "New order Order #1234 received 2m ago",
             "Notification action omitted its description or timestamp from accessibility.");
         await MainWindow.CaptureElementAsync(presenter, Path.Combine(folder, $"notifications-{scheme.ToString().ToLowerInvariant()}.png"));
-        var root = (FrameworkElement)XamlRoot.Content;
+        var root = themeRoot;
         var originalTheme = root.RequestedTheme;
         var changedScheme = scheme == BleeckerColorScheme.Light ? BleeckerColorScheme.Dark : BleeckerColorScheme.Light;
         try
         {
             root.RequestedTheme = changedScheme == BleeckerColorScheme.Light ? ElementTheme.Light : ElementTheme.Dark;
-            await AwaitVerificationAsync(() => VerifyPalette(presenter, rows[0], counter, changedScheme));
+            await AwaitVerificationAsync(() => VerifyPalette(presenter, rows[0], counter, changedScheme, root));
             Require(popup.IsOpen && presenter.ActualWidth == 320, "Live theme change dismissed or resized notifications.");
             await MainWindow.CaptureElementAsync(presenter, Path.Combine(folder, $"notifications-live-{changedScheme.ToString().ToLowerInvariant()}.png"));
         }
         finally { root.RequestedTheme = originalTheme; }
-        await AwaitVerificationAsync(() => VerifyPalette(presenter, rows[0], counter, scheme));
+        await AwaitVerificationAsync(() => VerifyPalette(presenter, rows[0], counter, scheme, root));
         var focusedBeforeThemeCycles=FocusManager.GetFocusedElement(XamlRoot);
         try
         {
@@ -98,7 +99,7 @@ public sealed partial class NotificationsFixture : UserControl
             {
                 var next=iteration%2==0?changedScheme:scheme;
                 root.RequestedTheme=next==BleeckerColorScheme.Light?ElementTheme.Light:ElementTheme.Dark;
-                await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,next));
+                await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,next,root));
                 Require(popup.IsOpen&&presenter.ActualWidth==320&&ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot),focusedBeforeThemeCycles),
                     "Repeated inherited notification themes changed popup ownership, width or focus.");
             }
@@ -106,7 +107,7 @@ public sealed partial class NotificationsFixture : UserControl
             try
             {
                 Badge.RequestedTheme=changedScheme==BleeckerColorScheme.Light?ElementTheme.Light:ElementTheme.Dark;
-                await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,changedScheme));
+                await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,changedScheme,root));
                 Require(root.RequestedTheme==originalTheme&&Empty.ActualTheme==root.ActualTheme,
                     "A notification owner's local theme changed its root or sibling theme.");
                 await MainWindow.CaptureElementAsync(presenter,Path.Combine(folder,$"notifications-owner-theme-{changedScheme.ToString().ToLowerInvariant()}.png"));
@@ -116,7 +117,7 @@ public sealed partial class NotificationsFixture : UserControl
                 if(originalBadgeTheme==DependencyProperty.UnsetValue)Badge.ClearValue(RequestedThemeProperty);
                 else Badge.SetValue(RequestedThemeProperty,originalBadgeTheme);
             }
-            await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,scheme));
+            await AwaitVerificationAsync(()=>VerifyPalette(presenter,rows[0],counter,scheme,root));
         }
         finally { root.RequestedTheme=originalTheme; }
         Require(mark.Focus(FocusState.Keyboard), "Notification header did not accept keyboard focus.");
@@ -175,12 +176,63 @@ public sealed partial class NotificationsFixture : UserControl
         await VerifyLongContentAsync(scheme, folder, input);
     }
 
-    private void VerifyPalette(FlyoutPresenter presenter, Button row, Border counter, BleeckerColorScheme scheme)
+    internal async Task VerifyPhysicalAsync(ElementTheme theme, string folder)
+    {
+        Badge.Count = 3;
+        foreach (var item in Badge.Items) item.IsUnread = item.Id != "3";
+        await MainWindow.AwaitPresentationAsync(this);
+        var trigger = (BleeckerIconButton)Badge.FindName("Trigger");
+        var popup = (Flyout)trigger.Flyout;
+        var stack = (StackPanel)popup.Content;
+        var mark = (Button)((Grid)stack.Children[0]).Children[1];
+        using var input = new NativeInputSession(XamlRoot, folder, $"notification-physical-{theme}");
+        await input.AcquireAsync(trigger);
+        await input.ClickAsync(trigger);
+        await AwaitVerificationAsync(() => Require(popup.IsOpen && mark.IsLoaded,
+            "Pointer click did not open the Notification Badge flyout."));
+        var rows = Descendants<Button>((ItemsControl)stack.Children[3]).ToArray();
+        Require(rows.Length == 3 && ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), mark),
+            "Notification flyout did not focus its first available action.");
+        input.Key(0x09);
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), rows[0]),
+            "Tab did not reach the first notification row.");
+        var selectedBefore = selected;
+        input.Key(0x0D);
+        await AwaitVerificationAsync(() => Require(!popup.IsOpen && selected == selectedBefore + 1,
+            "Enter did not invoke the focused notification and close the flyout."));
+        await input.ClickAsync(trigger);
+        await AwaitVerificationAsync(() => Require(popup.IsOpen && mark.IsLoaded,
+            "Pointer click did not reopen the Notification Badge flyout."));
+        rows = Descendants<Button>((ItemsControl)stack.Children[3]).ToArray();
+        selectedBefore = selected;
+        await input.MoveAsync(rows[0]);
+        await input.PressPointerAsync();
+        input.PointerButton(false);
+        await AwaitVerificationAsync(() => Require(!popup.IsOpen && selected == selectedBefore + 1,
+            "Pointer click did not invoke the notification row and close the flyout."));
+        await input.ClickAsync(trigger);
+        await AwaitVerificationAsync(() => Require(popup.IsOpen && mark.IsLoaded,
+            "Pointer click did not reopen the Notification Badge header action."));
+        var markedBefore = marked;
+        await input.ClickAsync(mark);
+        await AwaitVerificationAsync(() => Require(popup.IsOpen && marked == markedBefore + 1 &&
+            Badge.Count == 0 && Badge.Items.All(item => !item.IsUnread),
+            "Pointer click did not mark caller-owned notifications read while leaving the flyout open."));
+        popup.Hide();
+        Require(!popup.AreOpenCloseAnimationsEnabled,
+            "Notification Badge retained flyout motion under reduced motion.");
+        await File.WriteAllTextAsync(Path.Combine(folder, $"notification-physical-{theme}.json"),
+            JsonSerializer.Serialize(new { passed = true, theme = theme.ToString(), pointerActions = 4,
+                keyboardActions = 2, focusVerified = true, reducedMotionVerified = true }));
+    }
+
+    private void VerifyPalette(FlyoutPresenter presenter, Button row, Border counter, BleeckerColorScheme scheme, FrameworkElement root)
     {
         var colors = BleeckerTokens.Colors(scheme);
         var surface = Descendants<BleeckerOverlaySurface>(presenter).Single();
         Require(BrushColor(surface.Background) == colors[scheme == BleeckerColorScheme.Dark ? "deepSea" : "card"],
-            $"Open notification surface retained its previous theme: requested={scheme}, actual={surface.ActualTheme}, explicit={surface.RequestedTheme}, presenter={presenter.ActualTheme}/{presenter.RequestedTheme}, owner={Badge.ActualTheme}/{Badge.RequestedTheme}, trigger={((BleeckerIconButton)Badge.FindName("Trigger")).ActualTheme}, root={((FrameworkElement)XamlRoot.Content).ActualTheme}/{((FrameworkElement)XamlRoot.Content).RequestedTheme}, background={BrushColor(surface.Background)}, expected={colors[scheme == BleeckerColorScheme.Dark ? "deepSea" : "card"]}.");
+            $"Open notification surface retained its previous theme: requested={scheme}, actual={surface.ActualTheme}, explicit={surface.RequestedTheme}, presenter={presenter.ActualTheme}/{presenter.RequestedTheme}, owner={Badge.ActualTheme}/{Badge.RequestedTheme}, trigger={((BleeckerIconButton)Badge.FindName("Trigger")).ActualTheme}, root={root.ActualTheme}/{root.RequestedTheme}, background={BrushColor(surface.Background)}, expected={colors[scheme == BleeckerColorScheme.Dark ? "deepSea" : "card"]}.");
         var text = Descendants<TextBlock>(row).Where(block => block.Visibility == Visibility.Visible && block.ActualHeight > 0).ToArray();
         Require(BrushColor(text[0].Foreground) == colors["textPrimary"] && BrushColor(text[1].Foreground) == colors["textSecondary"],
             $"Open notification text palette mismatch: {BrushColor(text[0].Foreground)}/{BrushColor(text[1].Foreground)} for {scheme}.");

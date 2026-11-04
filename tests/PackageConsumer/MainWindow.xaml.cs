@@ -18,9 +18,13 @@ namespace PackageConsumer;
 
 public sealed partial class MainWindow : Window
 {
+    private int groupedActionCount;
+    private int richLabelActionCount;
     public MainWindow()
     {
         InitializeComponent();
+        PackageTabs.Items = [new("overview", "Overview"), new("activity", "Activity"), new("disabled", "Unavailable", disabled: true)];
+        PackageTabLinks.Items = [new("local", "Local", "../consumer/tab?keep=%2F#part"), new("external", "External", "https://example.invalid/tabs", external: true)];
         InitializeToolbar();
         InitializePagination();
         InitializeDataList();
@@ -44,13 +48,53 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new SizeInt32(1100, 760));
     }
     private void OnSave(object sender, RoutedEventArgs e) => Result.Text = $"Saved: {Input.Text}";
+    private void OnGroupAction(object sender, RoutedEventArgs e)
+    {
+        var action = ReferenceEquals(sender, PackageGroupReview) ? "Review"
+            : ReferenceEquals(sender, PackageGroupArchive) ? "Archive"
+            : throw new InvalidOperationException("Unexpected grouped action.");
+        PackageGroupResult.Text = $"{action}: {++groupedActionCount}";
+    }
+    private void OnRichLabelAction(object sender, RoutedEventArgs e)
+    {
+        var action = ReferenceEquals(sender, PackageRichHelp) ? "Help"
+            : ReferenceEquals(sender, PackageRichPointer) ? "Pointer"
+            : throw new InvalidOperationException("Unexpected rich label action.");
+        PackageRichResult.Text = $"{action}: {++richLabelActionCount}";
+    }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (!Environment.GetCommandLineArgs().Contains("--verify-output")) return;
+        var arguments = Environment.GetCommandLineArgs();
+        var cardOutputIndex = Array.IndexOf(arguments, "--verify-card-padding-output");
+        if (cardOutputIndex >= 0)
+        {
+            if (cardOutputIndex + 1 >= arguments.Length) { Environment.Exit(2); return; }
+            await VerifyCardPaddingAsync(arguments[cardOutputIndex + 1]);
+            return;
+        }
+        if (!arguments.Contains("--verify-output"))
+        {
+            var requests = 0;
+            PackageThemeToggle.ThemeRequested += (_, request) =>
+            {
+                if (!DispatcherQueue.TryEnqueue(() =>
+                {
+                    PackageThemeToggle.Mode = request.Mode;
+                    Root.RequestedTheme = request.Mode switch
+                    {
+                        BleeckerThemeMode.Light => ElementTheme.Light,
+                        BleeckerThemeMode.Dark => ElementTheme.Dark,
+                        _ => ElementTheme.Default
+                    };
+                    Result.Text = $"Theme accepted {++requests}: {request.Mode}";
+                })) throw new InvalidOperationException("Could not schedule theme request.");
+            };
+            return;
+        }
         try
         {
-            foreach (var font in new[] { "EncodeSans-Regular.ttf", "EncodeSans-Medium.ttf", "EncodeSans-SemiBold.ttf", "LibreFranklin-Regular.ttf", "LibreFranklin-SemiBold.ttf", "OFL-EncodeSans.txt", "OFL-LibreFranklin.txt" })
+            foreach (var font in new[] { "EncodeSans-Regular.ttf", "EncodeSans-Medium.ttf", "EncodeSans-SemiBold.ttf", "EncodeSans-Bold.ttf", "LibreFranklin-Regular.ttf", "LibreFranklin-SemiBold.ttf", "OFL-EncodeSans.txt", "OFL-LibreFranklin.txt" })
                 Require(File.Exists(Path.Combine(AppContext.BaseDirectory, "Orchard", "Assets", "Fonts", font)), $"Missing package asset: {font}");
             Require(Heading.FontFamily.Source.Contains("EncodeSans-SemiBold.ttf#Encode Sans"), "Package font URI not selected.");
             foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
@@ -58,6 +102,16 @@ public sealed partial class MainWindow : Window
                 Root.RequestedTheme = theme;
                 await Task.Delay(250);
                 Root.UpdateLayout();
+                VerifyPackageTabs();
+                await VerifyPackageCloseAsync();
+                VerifyPackageField();
+                VerifyPackagePageFrame();
+                VerifyPackageDetailLayout();
+                await VerifyPackagePanelAsync();
+                await VerifyPackagePanelLayoutAsync();
+                await VerifyPackageFeedGridAsync();
+                await VerifyPackageSliderAsync();
+                await VerifyPackageThemeToggleAsync();
                 var switchPeer = FrameworkElementAutomationPeer.CreatePeerForElement(PackageSwitch);
                 var nativeSwitchPeer = FrameworkElementAutomationPeer.CreatePeerForElement((ToggleSwitch)VisualTreeHelper.GetChild(PackageSwitch, 0));
                 var switchToggle = (IToggleProvider)switchPeer.GetPattern(PatternInterface.Toggle);
@@ -191,6 +245,11 @@ public sealed partial class MainWindow : Window
                 Require(Action.ActualWidth > 0 && Heading.ActualHeight > 0, "Consumer controls did not lay out.");
                 Require(PackageCard.Padding.Left == 16 && PackageCard.CornerRadius.TopLeft == 20 && PackageCard.ActualWidth > 0,
                     "Packaged card did not load its geometry and content template.");
+                Require(PackagePaddingStyleCard.ActualWidth > 0 && PackagePaddingStyleCard.Padding.Left == 7 && PackagePaddingStyleCard.Padding.Top == 7 &&
+                        PackagePaddingStyleCard.Padding.Right == 7 && PackagePaddingStyleCard.Padding.Bottom == 7 &&
+                        PackageDefaultStyleCard.ActualWidth > 0 && PackageDefaultStyleCard.Padding.Left == 24 && PackageDefaultStyleCard.Padding.Top == 24 &&
+                        PackageDefaultStyleCard.Padding.Right == 24 && PackageDefaultStyleCard.Padding.Bottom == 24,
+                    "Packaged Card did not preserve consumer style padding and the default padding.");
                 Require(PackageSkeleton.ActualHeight == 16 && PackageSkeleton.ActualWidth == 160 && PackageSkeletonCard.ActualHeight == 88 &&
                     PackageSkeletonTable.ActualHeight == 32 && !FrameworkElementAutomationPeer.CreatePeerForElement(PackageSkeleton).IsControlElement(),
                     "Packaged Skeleton controls lost their independent templates, geometry or decorative semantics.");
@@ -315,6 +374,30 @@ public sealed partial class MainWindow : Window
     private static void Require(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private async Task VerifyCardPaddingAsync(string output)
+    {
+        try
+        {
+            foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+            {
+                Root.RequestedTheme = theme;
+                await AwaitAsync(() => Root.ActualTheme == theme && PackagePaddingStyleCard.ActualWidth > 0 &&
+                    PackageDefaultStyleCard.ActualWidth > 0, "Packaged Card did not lay out in the requested theme.");
+                Require(PackagePaddingStyleCard.Padding == new Thickness(7) &&
+                    PackageDefaultStyleCard.Padding == new Thickness(24) && PackageCard.Padding == new Thickness(16),
+                    "Packaged Card lost style padding or a named padding size.");
+            }
+            await File.WriteAllTextAsync(output, System.Text.Json.JsonSerializer.Serialize(new
+                { passed = true, component = "card-padding", architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(), themes = 2 }));
+            Environment.Exit(0);
+        }
+        catch (Exception error)
+        {
+            await File.WriteAllTextAsync(output, System.Text.Json.JsonSerializer.Serialize(new { passed = false, component = "card-padding", message = error.ToString() }));
+            Environment.Exit(1);
+        }
     }
 
     private async Task VerifyMutableBreadcrumbAsync(HyperlinkButton link)
@@ -1039,6 +1122,16 @@ public sealed partial class MainWindow : Window
             var child = VisualTreeHelper.GetChild(root, index); if (child is T match) yield return match;
             foreach (var nested in BrandDescendants<T>(child)) yield return nested;
         }
+    }
+
+    private Border HostedSelectBorder(ItemsControl chooser)
+    {
+        if (Content is not BleeckerModalHost host) throw new InvalidOperationException("The packaged chooser requires its shared modal host.");
+        Require(!VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Any(popup => popup.Child is not null && BrandDescendants<Button>(popup.Child).Any(chooser.Items.Contains)),
+            "The packaged chooser opened a native Popup outside the shared modal host.");
+        var border = BrandDescendants<Border>(host).Single(item => item.Name == "PopupBorder" && BrandDescendants<Button>(item).Any(chooser.Items.Contains));
+        Require(border.IsLoaded && VisualTreeHelper.GetParent(border) is Canvas, "The packaged chooser did not mount its original options in the shared modal plane.");
+        return border;
     }
 
     private void VerifyAttention()

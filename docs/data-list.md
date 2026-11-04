@@ -1,5 +1,15 @@
 # Data list
 
+For the current x64 milestone, Data List passes the five checks in the
+[acceptance contract](acceptance-contract.md): applicable Light/Dark states,
+physical embedded-control pointer/keyboard/focus behavior, native 150%
+no-clipping, static reduced-motion behavior, and independent package-consumer
+compilation. The package-matching `.34` catalog passed 72 cases at 1024, 639
+and 640 DIPs. The independent `.34` consumer passed six 150% cases covering
+narrow, wide and RTL layouts. ARM64 runtime remains unverified. Broader source
+raster and platform investigations below are historical and do not add current
+milestone gates.
+
 `BleeckerDataList` implements the frozen Bleecker `DataList` contract from
 `a86059013cd59684ce452849278ea81e734f2066`, source SHA-256
 `23da195177b59a57fb1031ba4c8fdd900f7484febc4d73d13b96770cc55bde5a`.
@@ -48,7 +58,9 @@ The native automation hierarchy exposes a list and ordinal list items, keeping
 embedded consumer controls reachable. Changes, reorder, removal, template
 replacement, unloading/remounting and theme changes preserve the relevant
 consumer content. Native rendering supplies text/display scaling. Final
-Narrator, contrast, scaling and ARM64 runtime verification remain required.
+component automation/theme behavior, scaling and ARM64 runtime verification
+remain required. Narrator and OS contrast campaigns are excluded by the
+[current library scope](library-scope.md).
 
 The registered `DataListsFixture` includes a source-case picker and frozen
 normal, striped, raw scalar, multilingual, narrow, RTL, empty and embedded-action
@@ -62,8 +74,9 @@ requires comparison with their unchanged screenshots.
 Run native checks with `scripts/smoke-catalog.ps1 -Component data-list`, and
 repeat with `-ClientSize 639,1000` and `-ClientSize 640,1000` for the breakpoint
 matrix. The full catalog must retain all existing captures and input checks.
-The component remains in progress until runtime, raster, content/template,
-accessibility, scaling and platform evidence satisfies the fixed inventory.
+That earlier parity program sought broader raster, content/template,
+accessibility, scaling and platform evidence; the current x64 milestone uses
+the five checks above.
 
 Initial x64 evidence in `artifacts/data-list-matrix/{1024,639,640}` passes all
 72 source geometry cases at the original 0.05-DIP bound. Each process verifies
@@ -78,8 +91,8 @@ The unmasked image audit at `artifacts/data-list-pixel-audit.json` compares all
 frames match; the other 66 differ, totaling 2,536,268 differing pixels and
 114,743,118 absolute RGBA error. Text baselines, font/shape rasterization and
 alpha paint remain open. Both architecture builds, 108 unit tests and token
-generation pass. This initial matrix does not establish ARM64 runtime,
-Narrator, Windows contrast or complete scaling/override acceptance.
+generation pass. This initial matrix does not establish ARM64 runtime or
+complete scaling/override acceptance.
 
 The initial embedded-action runs are retained in `artifacts/smoke-data-list-v1`
 and `v2`. A managed stack in `artifacts/data-list-action-stall-stack.txt` locates
@@ -115,7 +128,7 @@ The unchanged zero-tolerance image comparison at
 cases: 2,496,401 pixels and 76,288,483 absolute RGBA error. That is 39,867 fewer
 differing pixels and 38,454,635 less error than the initial matrix. Exact font,
 shape and alpha rasterization, wrapped-line detail, consumer/override coverage,
-scaling, contrast/Narrator and ARM64 runtime remain open. These baseline checks
+scaling, component theme/automation behavior and ARM64 runtime remain open. These baseline checks
 do not accept the component or its remaining platform requirements.
 
 The clean `82d7d34` published replay at

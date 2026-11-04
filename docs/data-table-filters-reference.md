@@ -1,5 +1,12 @@
 # Data Table Filters source contract
 
+The `0.1.0-preview.20261031.79` milestone accepts Data Table Filters on x64:
+Light/Dark native and live-update states, physical pointer/keyboard/focus,
+four native 150% open-popup no-clipping cases, static reduced-motion geometry
+and independent package-consumer compilation passed. ARM64 is build-only and
+runtime-unverified. Older source focus and pixel comparisons below remain
+historical diagnostics outside this milestone's five checks.
+
 The fixed source is Bleecker `a86059013cd59684ce452849278ea81e734f2066`,
 `src/components/data-table-filters.tsx`, SHA-256
 `83a7e5de0d5b0a63d42591e3d45b230243d0ee97d9797a2f9b6b87d4369334bb`.
@@ -31,8 +38,9 @@ User-observable acceptance requires the following complete path:
   values require real layout/input evidence.
 - Native acceptance additionally requires disabled and stale input rejection,
   live options and metadata, template replacement, unload/remount, original
-  object ownership, accessible names/roles/selection, contrast/Narrator,
-  display/text scaling, motion and collection performance.
+  object ownership, accessible names/roles/selection, display/text scaling,
+  motion and collection performance. Narrator and OS contrast campaigns are
+  excluded by the [current library scope](library-scope.md).
 
 The Select implementation converts an empty option to its internal literal
 `__bleecker_empty_option__`. Consumer duplicates and literal collisions are
@@ -192,8 +200,10 @@ The independent audit hashes all 276 original/native images and compares all
 is false. The desktop replay does not establish component acceptance. The
 separate live-update checkpoint below covers keyed option replacement,
 reordering and focused disabled/value changes. Full collection/content,
-visual/motion/override/RTL matrices, Narrator, contrast, text
-and display scaling, performance and native ARM64 runtime remain required.
+visual/motion/override/RTL matrices, text and display scaling, performance
+and native ARM64 runtime remain required. Existing automation metadata and
+theme resources remain in scope; the [current library scope](library-scope.md)
+excludes Narrator and OS contrast campaigns.
 The clean release checkpoint below verifies the isolated consumer and the
 integrated full run while retaining those acceptance gaps.
 
@@ -382,3 +392,17 @@ shadow-only outside-click reference. The original browser JSON and all
 276-state input/geometry/ownership gates remain unchanged. Full-client RGBA
 comparisons retain remaining source paint differences without masks or
 tolerance; complete component acceptance remains open.
+
+Worker-thread producer notifications are marshaled before any XAML state read.
+See [the producer notification contract](producer-notifications.md) for the
+shared catalog/package regression and its background-only verification limits.
+
+## Catalog modal-host fixture repair
+
+The catalog now presents the Select surface through `BleeckerModalHost`.
+The current filter and shadow/pointer fixtures resolve its hosted border while
+retaining their native input-source, outside-point, focus, geometry and shadow
+checks. Current x64 runs pass 138 frozen filter states per theme and three
+shadow/pointer states per theme; the ARM64 catalog build passes. These are
+fixture and build results, not native ARM64 runtime or full component acceptance.
+See the [checkpoint](evidence/hosted-select-fixtures-v1/checkpoint.json).

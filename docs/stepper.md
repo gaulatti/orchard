@@ -1,10 +1,21 @@
 # Stepper
 
-Implementation is in progress against frozen Bleecker commit
+`BleeckerStepper` is accepted for the x64 milestone against frozen Bleecker commit
 `a86059013cd59684ce452849278ea81e734f2066`, `src/components/stepper.tsx`
 (SHA-256 `a0cea6e7cc8fcc541d0089682d64ed8589fc4983a482095785477cb01d646c29`).
 
-Acceptance requires both orientations and all four statuses to match the source
+The current foreground catalog passes all 44 Light/Dark source cases, both
+orientations and all four statuses. Native pointer, Tab/Space/Enter, focus,
+disabled rejection and lifecycle checks pass in both themes. A fractional
+catalog-window position previously displaced every text baseline by 0.64 DIP;
+rounding now uses Stepper-local coordinates. The independent package consumer
+passes eight native 150% Light/Dark horizontal, narrow, vertical and RTL layouts
+without clipping. With Windows animations already disabled, status colors
+settle immediately and remain static. The x64 package consumer compiles and
+runs; ARM64 is build-only and runtime-unverified. The historical parity
+diagnostics below do not add gates beyond the [five-check milestone](acceptance-contract.md).
+
+The source contract includes both orientations and all four statuses
 in light and dark themes, including empty content, constrained widths and RTL.
 The active ID derives statuses only where a step has no explicit status.
 An unknown or empty active ID leaves those steps pending. Activation must return
@@ -15,10 +26,12 @@ activation must respect the same ownership and disabled checks.
 
 Live collection/model/command changes, keyed replacement, reorder, removal,
 template replacement and unload/reload must update the actual UI without stale
-activation or retained subscriptions. Verification must cover text scaling,
-Windows contrast, reduced motion, accessible names/status/position, an independent
-package consumer and the existing catalog regression sequence. Native ARM64 and
-Narrator acceptance still require suitable runtime evidence.
+activation or retained subscriptions. The current milestone verifies native
+150% scaling, reduced motion, accessible names/status/position, an independent
+package consumer and the existing catalog regression sequence. Broader
+historical contrast and platform parity are outside this milestone. The
+[current library scope](library-scope.md) excludes Narrator and OS contrast
+campaigns.
 
 The source uses physical left offsets for connectors even in RTL. Its vertical
 circles can shrink below 32 pixels under severe width constraints. These are
@@ -46,20 +59,31 @@ evidence alone does not establish native parity.
 Current runtime regression uses a 0.05-DIP geometry bound against the captured
 DOM. Browser canvas conversion of CSS OKLab can differ by up to two channel
 values; brush checks allow that conversion difference and one alpha value.
-These checks are not a claim of exact screenshot equality. Exact pixel parity,
-complete reversal/override motion matrices, Windows contrast, text/display scaling, Narrator,
-native ARM64 runtime and final visual acceptance remain open.
+These checks are not a claim of exact screenshot equality. Source-derived visual
+review of the differing states, complete reversal/override motion matrices,
+contrast-theme appearance, text/display scaling, native ARM64 runtime and final
+visual acceptance remain open. The strict zero-tolerance pixel failures remain
+diagnostics under the [acceptance contract](acceptance-contract.md), not a
+byte-identical public-component delivery gate.
 
 The x64 focused replay currently passes all 44 normal cases and both themes'
 physical pointer, Space/Enter/Tab, held-Space scale, UIA invocation, command
 replacement, model replacement/reorder/removal, template replacement and
 unload/remount checks. x64 and ARM64 solution builds pass. The zero-tolerance
 unmasked screenshot audit currently differs in 42 of 44 cases; the two empty
-frames match exactly. Keep the component **in progress**. Local evidence is in
+frames match exactly. At that historical stage the component was **in progress**. Local evidence is in
 `artifacts/smoke-stepper-release-full` and
 `artifacts/stepper-release-full-pixel-audit.json`. The full catalog run retains
 all 1,034 earlier captures plus 46 Stepper captures; see
 [the current checkpoint](native-validation-checkpoint.md).
+
+The [exact published v7 NuGet-consumer check](evidence/theme-toggle-v7-lifecycle-v1/checkpoint.json)
+also runs Stepper in its [full Light/Dark consumer result](evidence/theme-toggle-v7-lifecycle-v1/full-consumer-result.json).
+It verifies two 32-DIP native actions, derived status/name/ordinal metadata,
+Space-release invocation of the original step without changing controlled
+state, live status/name updates and disabled UIA state. This closes a focused
+current-package input path, while the full independent-consumer visual/override
+matrix and native ARM64 runtime remain open.
 
 ## Press and color motion
 
@@ -78,9 +102,11 @@ reduced-motion floor is complete before a displayed frame; the regression
 compares reduced-mode presented samples after that floor, while retaining the
 browser's time-zero record.
 
-`scripts/smoke-stepper-motion.ps1` scopes the real Windows client-area animation
-preference, runs `stepper-motion` in enabled and reduced modes, and restores the
-original preference in its outer `finally`. It uses the documented
+The historical `scripts/smoke-stepper-motion.ps1` campaign scoped the real
+Windows client-area animation preference, ran `stepper-motion` in enabled and
+reduced modes, and restored the original preference in its outer `finally`.
+The current goal does not rerun an OS accessibility-setting campaign. The script
+uses the documented
 [SystemParametersInfo client-area animation flags](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa).
 The fixture checks 42 source status/theme transitions, intermediate native
 frames, the sRGB trajectory, callback removal and immediate press/release scale

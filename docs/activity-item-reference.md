@@ -3,8 +3,15 @@
 The fixed source is
 [`activity-item.tsx`](https://github.com/gaulatti/bleecker/blob/a86059013cd59684ce452849278ea81e734f2066/src/components/activity-item.tsx),
 SHA-256 `69fe700423f71b440d505428187b957df880d68e52ae6af634545744f7af74aa`.
-The downloaded source matches the inventory. `BleeckerActivityItem` is an
-in-progress native implementation, registered after Bauhaus in the catalog.
+The downloaded source matches the inventory. `BleeckerActivityItem` is
+registered after Bauhaus in the catalog. For the current x64 milestone it passes
+all five checks in the [acceptance contract](acceptance-contract.md): applicable
+Light/Dark states, physical keyboard/pointer/focus, native 150% no-clipping,
+reduced motion, and independent package-consumer compilation. The package-matching
+`.34` catalog passed its Light/Dark route; the independent `.34` consumer passed
+six 150% cases covering long, empty and RTL content. The source has no disabled
+or error variant. ARM64 runtime remains unverified for this milestone. The
+broader parity investigations below are historical and add no current gate.
 
 The consumer owns three required strings: `init`, `title` and `time`. The source
 does not parse or format time, truncate title, expose an image URL, provide a
@@ -31,10 +38,11 @@ Windows contrast must pair semantic surfaces and text. Reduced motion must
 use immediate endpoints; live theme, unload/reload and template replacement
 must not retain stale hover or subscriptions.
 
-Acceptance requires normal/hover and both appearances, empty/long/multiline/
+The earlier parity program required normal/hover and both appearances, empty/long/multiline/
 non-Latin/RTL strings, constrained widths, consumer updates, semantic UIA,
-actual pointer and motion/reversal, native/browser rendering, all contrast
-themes, display/text scaling, Narrator, x64/ARM64 and independent NuGet use.
+actual pointer and motion/reversal, meaningful native/browser appearance,
+display/text scaling, x64/ARM64 and independent NuGet use. Narrator and OS
+contrast campaigns are excluded from the [current library scope](library-scope.md).
 The source supplies no error/disabled state; the inventory's generic labels
 must be classified from this actual contract rather than creating new styling.
 The public wiki remote is unavailable; the contract is maintained here.
@@ -85,9 +93,9 @@ Windows Highlight/HighlightText pair and restoration to WindowText. The
 independent package consumer loads the published template/fonts, verifies
 exact strings and UIA, and exercises an empty-title update in both themes.
 
-Complete browser/native text and Avatar raster parity, constrained-width and
-consumer-override matrix, precise motion timing and interrupted reversal,
-all Windows contrast schemes, Narrator and display/text scaling remain open.
+Constrained-width and consumer-override matrix, meaningful text and Avatar
+appearance parity, precise motion timing and interrupted reversal, and
+display/text scaling remain open.
 Successful layout and endpoint checks do not close those acceptance gaps.
 
 The complete x64 catalog passes both appearances at
@@ -116,15 +124,16 @@ the full catalog and independent consumption. Contrast verification initially
 fails because both Activity Item and its nested Avatar name a border
 `PART_Surface`; selecting all descendants with `Single` is ambiguous. The
 fixture now selects Activity Item's direct template root and requires its
-expected name before checking colors. Actual contrast acceptance remains
-pending that corrected hosted check.
+expected name before checking colors. The historical contrast check remains
+unverified for its original binary; OS contrast campaigns are excluded from
+current component acceptance.
 
 The ARM64 candidate in that same run also passes focused Activity Item with
 animations enabled, the complete ordinary catalog and independent package
 consumption. Its contrast fixture reaches the same ambiguous selector failure.
 This verifies the registered runtime, endpoint/motion-preference and consumer
 checks on both native architectures; it does not close the baseline, complete
-motion, contrast, Narrator or scaling gaps.
+motion or scaling gaps.
 
 The baseline correction now centers the natural font line box in the declared
 line height and aligns the resulting baseline to the current display's pixel
@@ -171,4 +180,18 @@ actual pointer/Tab, lifecycle, UIA and motion endpoint/intermediate checks pass.
 The same run passes live contrast and independent native package consumption.
 The ordinary ARM64 suite fails an unrelated Field Help brush assertion. These
 results verify the row's registered ARM64 checks, leaving complete glyph raster,
-motion/reversal, overrides, scaling, Narrator and full acceptance open.
+motion/reversal, overrides, scaling and full acceptance open.
+
+On 2026-10-27, a source-built x64 catalog failed the focused Activity fixture
+because its row began at a fractional screen Y. The title baseline landed on
+the correct device pixel, but the fixture compared its row-relative coordinate
+to the browser's integer-origin value. The composed-ink sampler likewise
+truncated the screen origin and reported both glyph spans one row low. The
+fixture now compares baselines after pixel alignment and rounds the capture
+origin; the existing browser ink extents still have to match exactly. It also
+changes the catalog's actual theme root during its live-theme check. The
+focused light/dark smoke passes, with title ink rows 20–33 and time rows 46–55
+in both appearances. The combined presentation smoke advances to Tooltip and
+fails there. See `docs/evidence/activity-catalog-pixel-origin-v1/checkpoint.json`.
+This corrects catalog verification, without changing the library control or
+qualifying a new package.

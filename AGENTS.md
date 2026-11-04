@@ -383,3 +383,37 @@ end-to-end contract.
 <!-- END BASTILLE MANAGED RULES -->
 
 <!-- Repository-specific instructions below are maintained locally. -->
+
+## Orchard scope: component library only
+
+- Orchard is exclusively a reusable C# / WinUI 3 UI component library. Work must
+  directly support its components, public APIs, tokens/themes, component behavior,
+  catalog fixtures and demos, regression coverage, documentation, or NuGet delivery.
+- Monitoring and editorial screens remain in scope as demonstrations of library
+  components using fictional local data. Do not remove them merely because they
+  resemble applications. Do not expand them into product implementations or add
+  product services, APIs, authentication, CMS logic, or production workflows.
+- Narrator and Windows/OS high-contrast test campaigns are excluded from the
+  goal. Do not launch Narrator or change system accessibility settings for this
+  work. Existing component accessibility metadata and theme support stay intact.
+- This explicit user correction supersedes older goal/checkpoint/documentation
+  language requiring Narrator or OS contrast verification. See
+  [the current library scope](docs/library-scope.md).
+- The user resumed the component-library goal on 2026-10-18. The pointer
+  heartbeat stays paused; continuing library work does not restart it.
+- The user requires fully unattended work and recommended choices. Resolve
+  optional component decisions with the recommended choice and continue;
+  preserve existing scope, desktop and external-action restrictions.
+- Evaluate overengineering before each implementation or verification step.
+  Tie the step to a concrete component requirement or observed defect; prefer
+  existing mechanisms and focused regression checks. Reuse valid evidence for
+  unaffected behavior, batch package qualification at meaningful milestones,
+  and do not make byte-identical raster research a public-component delivery
+  gate. Preserve actual failures and required runtime/delivery checks.
+- The 2026-10-29 milestone accepts components on x64 only. For each component,
+  record pass/fail for Light and Dark state rendering, keyboard/pointer/focus,
+  no clipping at 150% scaling, reduced motion, and package-consumer compilation.
+  ARM64 is build-only and labelled runtime-unverified. Raster/pixel parity is
+  not an acceptance gate or inventory gap. Do not create new evidence folders.
+  Fix the modal Context Menu click and release with an explicit list of accepted
+  components. Do not expand diagnostics beyond these milestone checks.

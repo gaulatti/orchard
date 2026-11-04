@@ -1,5 +1,13 @@
 # Stat Card source contract and acceptance
 
+For the 2026-10-29 x64 milestone, Stat Card passes all five required checks:
+Light/Dark states, native keyboard/pointer/focus behavior, four native 150%
+no-clipping cases, static behavior with reduced motion, and independent package
+consumer compilation. The [inventory](parity-inventory.json) records the
+matching `.24` package and catalog evidence. ARM64 remains build-only and
+runtime-unverified. Exact raster comparisons are historical diagnostics, not
+an acceptance gate.
+
 `BleeckerStatCard` implements the pinned Bleecker
 [`StatCard`](https://github.com/gaulatti/bleecker/blob/a86059013cd59684ce452849278ea81e734f2066/src/components/stat-card.tsx).
 Source SHA-256: `7085e7d88f1109a0d1ca93885fc0de01aa735fd7ca973de1bdb63cac333ffb06`.
@@ -17,7 +25,10 @@ checked against the source package lock.
 
 Title and Description retain consumer strings. Rendering collapses CSS ASCII
 whitespace and uppercases Title using Orchard's existing Unicode casing
-contract. Value accepts scalar content, a native element or a ValueTemplate.
+contract and the control's live `Language`. For example, `istanbul` renders
+as `İSTANBUL` under `tr-TR` and `ISTANBUL` under `en-US`; its caller-owned
+`Title` is unchanged. The default group name follows the rendered title.
+Value accepts scalar content, a native element or a ValueTemplate.
 Icon/IconTemplate and Footer/FooterTemplate retain consumer content and native
 child commands. BleeckerStatTrend owns observable Value, Direction and Label
 dependency properties; Up, Down and Neutral select the source Lucide vector
@@ -100,8 +111,8 @@ raster remain an acceptance gap. Geometry tolerance remains 0.001px for the
 compared anchors, dimensions and gaps.
 
 Full glyph/curve/surface raster, all consumer templates/overrides and ReactNode
-edge shapes, normal-motion timing, actual contrast, Narrator, display/text
-scaling and native ARM64 runtime remain open. The inventory entry must remain
+edge shapes, normal-motion timing, component theme/automation behavior,
+display/text scaling and native ARM64 runtime remain open. The inventory entry must remain
 in progress until its complete acceptance matrix is verified. This native
 component has no backend, configuration or telemetry impact. The public wiki
 remote is unavailable; documentation is maintained in this repository.
@@ -149,7 +160,7 @@ runtimeVerified false. Both temporary caches are removed. The separately
 published x64 catalog passes all 80 source cases and desktop clipping gates at
 `artifacts/smoke-stat-content-published`; runnable output is
 `artifacts/catalog-stat-content`. Glyph/raster, full content/override/motion,
-contrast, Narrator, scaling and native ARM64 acceptance remain open.
+component theme/automation behavior, scaling and native ARM64 acceptance remain open.
 
 Fresh NuGet 0.1.0 from clean implementation commit
 `b3de3487e3cdfa9cffb0e2fc06bce5acbf767b27` has SHA-256
@@ -177,9 +188,11 @@ The bundled font investigation retains the canonical typographic family names.
 Native Medium/Semibold samples retain the same glyphs at Normal weight; explicit
 Segoe UI and missing-family samples differ. Legacy aliases change baseline
 metrics without improving glyph selection. No shared font resources changed.
-`-Component font-audit` captures all five bundled faces with these diagnostic
+`-Component font-audit` captures the five original bundled faces with these diagnostic
 comparisons. Its result explicitly reports `captureOnly: true` and
 `parityVerified: false`; capture completion is not acceptance evidence.
+The later App Tab Bar preview adds Encode Sans Bold as a sixth bundled face,
+with dedicated badge and windowless font verification.
 
 `tests/Reference/StatCardTypography.json` freezes 16 additional rendered source
 specimens from the unchanged pinned component, React and Recharts versions.
@@ -209,8 +222,10 @@ themes, including multiline title, description, trend label and footer, raw
 icon/footer text, and anonymous zero slots. It compares every pixel in the
 captured text rectangles with their background, without a color threshold or
 pixel mask. Matching occupied rows verifies placement, not complete glyph
-shaping, horizontal advances, antialiasing or raster equality. Those gaps,
-contrast/Narrator/scaling and native ARM64 acceptance remain open.
+shaping, horizontal advances, antialiasing or raster equality. Those historical
+raster differences are outside the current x64 milestone. The separate native
+150% fixture now passes in Light and Dark; ARM64 runtime is unverified. Narrator
+and OS contrast campaigns are excluded by the current [library scope](library-scope.md).
 
 The registered gallery adds a wrapped title/summary with raw icon and footer
 text. Native checks pass at `artifacts/smoke-stat-typography-stable`, including
@@ -241,3 +256,11 @@ catalog passes all 80 layout/content cases, 54 composed typography results,
 The package README remains accurate; no public API or font resource changed.
 Push-triggered Actions remain paused at the user's request; these are local
 verification results and do not establish native ARM64 or hosted acceptance.
+
+Caller automation-name overrides, including empty values and styles, follow
+[the shared metadata contract](automation-metadata.md).
+
+The [constrained rich-content regression](rich-content-layout.md) checks retained
+rich value/icon/footer elements through title, summary and child-size changes
+at 72/140/320 DIPs in both themes/directions. It does not establish full visual
+or source wrapping acceptance.

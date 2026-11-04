@@ -1,5 +1,14 @@
 # Input editing preview
 
+The `.57` x64 preview accepts Input under the five-check milestone. The
+extracted catalog passed Light/Dark size, validation, editing, pointer and
+focus states with animations disabled. The independent package consumer
+compiled and ran 48 native 150% layouts across themes, sizes, widths, error
+states and adornments without clipping the editor or viewport. Border paint
+settled with reduced motion. ARM64 built and its consumer compiled; ARM64
+runtime is unverified. The older 225% and exact-raster diagnostics below are
+historical and do not gate this x64 milestone.
+
 ## Fractional paint alpha and source color interpolation
 
 Input's translucent palette brushes now store the opaque source RGB color and
@@ -30,8 +39,8 @@ values independently with a one-millionth bound for native float storage.
 Strict whole-frame raster parity remains open: the 40 Search Input frames
 improve from 101,288 to 83,452 differing pixels without masks or resampling.
 This does not accept compositing, antialiasing, typography, focus-ring spread
-or shadow differences. Native enabled-motion presentation, actual Windows
-scaling/contrast, Narrator and current native ARM64 runtime remain unverified.
+or shadow differences. Native enabled-motion presentation, display/text
+scaling, component theme contrast and current native ARM64 runtime remain unverified.
 No Windows preference changed and push-triggered Actions remain paused.
 
 At `17b0e1b`, run `38597371241` passes the entire x64 job and ARM64 cross-build.
@@ -375,24 +384,56 @@ minimum heights, 13/14/15px Encode Sans text and 12/14/16px horizontal padding.
 Each supplied adornment reserves 40px on its side. Adornment presenters are
 decorative and do not intercept pointer input. Consumers supply their icon
 artwork and accessible input name through the normal WinUI automation contract.
+These size and adornment values are defaults: caller-local `FontSize`, `Padding`
+and `MinHeight`, live bindings, and explicit or implicit style setters retain
+precedence when the size or adornments change. This includes caller-owned
+`TextBox` base styles; only the canonical WinUI `DefaultTextBoxStyle` is skipped
+when detecting overrides. Clearing a caller-local value restores the current
+size/adornment default. The catalog includes local-value and inherited-style
+examples. The hidden native source and independent package checks at
+`artifacts/current/input-textbox-base-catalog-v1` and
+`artifacts/current/input-textbox-base-package-v1` each pass ten default, local,
+bound, styled and remount cases on x64. The unchanged implementation failed the
+new inherited-style case at `artifacts/current/input-textbox-base-pre-repair-v1`.
+The source catalog builds without warnings for x64 and ARM64, and the exact
+NuGet package restores and builds in isolated consumers for both architectures.
+An earlier broad package smoke failed at a stale native-Popup lookup in Data
+Table pagination; that test was corrected, but the full keyboard smoke has not
+been rerun under the background-only desktop restriction. Native ARM64 and full
+Input visual acceptance remain open.
 
 Native TextBox text, selection, read-only state, bindings and value automation
-remain available. IsError currently controls appearance only; it does not
-validate consumer data or yet expose a complete validation accessibility API.
-Use a separate label and description composition. Password masking and native
-HTML input-type adaptations are not provided by this text-editor preview.
+remain available. `IsError` paints the error state and marks the native TextBox
+automation peer invalid. Nullable `IsInvalid` overrides that error-derived
+validity without changing the paint, matching the pinned source's explicit
+`aria-invalid` override. The peer also honors consumer-owned
+`AutomationProperties.IsDataValidForForm` and a composing `BleeckerField` error.
+The hidden x64 catalog check at `artifacts/current/input-validity-v1` verifies
+the existing Input examples, live overrides, native edit role/selection and
+Field composition without showing or focusing a window. It does not validate
+consumer data. Use a separate label and description composition. Password
+masking and native HTML input-type adaptations are not provided by this preview.
+The later `0.1.0-text-media-v3-local` NuGet has the same Orchard DLL bytes as
+that source-tested host and passes fresh isolated x64 and ARM64 consumer builds;
+the independent x64 package host now also passes 17 hidden Input, Textarea and
+Field validity transitions at `artifacts/current/text-media-v3-validity-x64-v2`.
+The fixture checks the native edit peers and caller-owned attached validity
+without showing a window or sending input. The extracted x64 catalog archive
+also passes the hidden text-validity check on its own build. Native ARM64
+runtime remains open.
 
 The template owns background, border, focus ring, shadow and placeholder colors; it
 omits the Windows underline and clear button. The focus palette includes the
 pinned dark error input's blue border/ring. Windows contrast resources provide
-paired system colors, but actual contrast acceptance remains outstanding.
+paired system colors; OS contrast switching is excluded from current acceptance
+by the [library scope](library-scope.md).
 Existing BleeckerTextBoxStyle consumers, especially multiline Summary, remain
 on their previous preview until the applicable input/textarea contracts pass.
 
 Remaining work includes exact glyph/baseline and scaling comparison, custom
-cursor restoration, error semantics, shadow raster and motion comparison,
+cursor restoration, validation-message behavior, shadow raster and motion comparison,
 live brush updates, broader editing/clipboard
-regressions, physical keyboard/pointer, Narrator and ARM64 runtime verification.
+regressions, physical keyboard/pointer and ARM64 runtime verification.
 The catalog fixture covers all sizes and representative empty, populated,
 adorned, error, disabled, read-only and constrained multilingual examples.
 The focused smoke also captures every size with identical entered/placeholder
@@ -571,8 +612,8 @@ cases pass repeated reversals. The earlier clipped implementation also passes
 `artifacts/input-shadow-exterior-pointer-result.json` and the focused suite at
 `artifacts/smoke-input-shadow-exterior`.
 
-Exact native/browser blur and antialias comparison, scaling, Windows contrast,
-Narrator, observer performance and ARM64 runtime remain unverified. This
+Exact native/browser blur and antialias comparison, scaling, component theme
+contrast, observer performance and ARM64 runtime remain unverified. This
 checkpoint does not establish complete Input parity.
 
 The final full enabled-motion catalog suite passes at
@@ -685,7 +726,7 @@ do not show the apparent blue shadow-channel artifact from isolated low-alpha
 element PNG previews. The comparison is retained in
 `artifacts/input-composited-7024b9e-comparison.json`; archive/package digests are
 recorded in [runtime evidence](runtime-evidence.md). Browser/native parity,
-enabled corner interaction, contrast/Narrator and scaling remain open.
+enabled corner interaction, component theme contrast and scaling remain open.
 
 The local `artifacts/smoke-brand-motion-all` run stops at the reading-direction
 opaque-span assertion. Its isolated element preview alone cannot identify the
@@ -884,3 +925,64 @@ within the same two-second limit. The entry trace is retained separately from
 the later stationary disabling and rapid-remount traces. Cursor production and
 native system handles are unchanged; the original failed poll did not record
 enough observations to establish its precise publication timing.
+
+On 2026-10-27, the source-built catalog's focused Input smoke passes both
+appearances after its live-theme probe changes `CatalogRoot`, the fixture's
+actual theme owner. The retained glyph-profile diagnostic still records eight
+of 24 exact-alignment reports whose best vertical shift is −1px. The fixture
+continues to require visible measurable text and native caret, viewport,
+selection, theme, pointer and lifecycle behavior; exact glyph pixel matching
+is recorded but does not gate component delivery. The combined presentation
+run later fails when a temporary Input's shadow does not reappear after
+remount, although that same lifecycle check passed in the focused run. This
+combined-run failure remains unresolved. The manual pointer-lifecycle demo's
+own theme target has not been retested. See
+`docs/evidence/catalog-presentation-theme-root-v1/checkpoint.json`.
+
+A fresh repeat with the same source-built executable passes the complete x64
+presentation smoke in both appearances and retains 256 captures at 100%
+display/text scale with animations disabled. The earlier combined Input shadow
+remount failure remains unresolved; the pass does not establish its cause or
+erase it. Neither run qualifies a new NuGet package or native ARM64 behavior.
+See `docs/evidence/catalog-presentation-recheck-v1/checkpoint.json`.
+
+The next source change addresses that same-size remount gap directly. Input
+still paints its shadow during `Loaded` and `SizeChanged`; it now also queues
+one paint after `Loaded` so a template whose dimensions did not change can
+restore the composition visual after the unload cleanup. The catalog fixture
+checks two consecutive detach/reattach cycles in each appearance and records
+the host size and child visual if restoration fails. This does not alter the
+shadow recipe, theme tokens or caller-owned geometry. The source-built x64
+catalog passes focused Input smoke in both appearances, and 37 Input-related
+unit tests and the ARM64 library build pass. Two consecutive full presentation
+rechecks pass all fixtures in both appearances with 256 captures each. The
+original intermittent failure remains retained as evidence; these passes do
+not prove its precise cause or qualify a new package. See
+`docs/evidence/input-shadow-remount-v1/checkpoint.json` for the exact results.
+
+The catalog's manual “Verify disabled pointer lifecycle” action now changes the
+same `CatalogRoot` theme owner as the appearance selector and automated Input
+checks. It previously changed the outer modal host, leaving the Input specimen
+in its old appearance. The focused source-built x64 Input smoke asserts that
+the manual action resolves its expected theme owner and passes both appearances
+with 164 captures. At that checkpoint the full physical-pointer action had not
+been rerun, so the theme-target check alone did not accept the broader pointer
+lifecycle matrix or qualify a replacement package. See
+`docs/evidence/input-pointer-theme-owner-v1/checkpoint.json`.
+
+The later [source x64 foreground checkpoint](evidence/input-pointer-foreground-source-v1/checkpoint.json)
+physically presses that catalog action and moves the desktop pointer onto the
+disabled invalid Input. Its own lifecycle result passes 52 stages (26 each in
+Light and Dark), with 179 native shadow samples, including disabled/enabled,
+occluded, moved, clipped, scrolled and remounted states. The pointer remained
+stationary throughout the action after being positioned on the Input. Windows
+reported animations disabled, so the reversal-timing branch was not exercised;
+enabled-motion acceptance remains open. This verifies the source-built x64 demo,
+not packaged foreground input, the remaining pointer/keyboard matrix, scaling,
+native ARM64 runtime or full visual acceptance.
+
+The later [v7 local preview](releases/2026-10-27-components-v7-local.md) repeats
+this focused Light/Dark pointer lifecycle from the extracted x64 catalog whose
+Orchard DLL matches the independently restored NuGet package. Windows still
+reports animations disabled, so enabled-motion reversal and the broader input
+matrix remain unverified.

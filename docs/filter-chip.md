@@ -1,5 +1,15 @@
 # Filter chips
 
+Filter Chip and Filter Group are accepted on x64 under the
+[five-check milestone](acceptance-contract.md). The source catalog passes 40
+Light/Dark cases at 320 and 640 DIPs plus four physical keyboard, pointer and
+focus runs. Those runs also verify immediate hover and exit paint with
+animations already disabled. The independent `.35` package consumer compiles,
+runs the native actions and passes six native 150% standalone, grouped and RTL
+no-clipping cases. ARM64 runtime is unverified. The empty-group capture fixture
+now checks its expected solid canvas instead of rejecting it as blank. Older
+diagnostics below describe earlier work and do not add milestone gates.
+
 The shared native action now invokes Enter on key-down through its Button
 Invoke pattern, preserving Click/UIA guards and avoiding an extra key-up
 invocation or pressed scale. Space and pointer activation still invoke on
@@ -101,8 +111,9 @@ disabled, replaced, removed and unloaded actions. A native reference event check
 the client transport; component events originate in the library. It registers
 and removes handlers on the same external MTA thread, following
 [Microsoft's UIA threading guidance](https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-threading-issues).
-Narrator speech, broader accessibility events and additional stale-client
-workflows remain separate acceptance checks.
+Broader component accessibility events and additional stale-client workflows
+remain separate acceptance checks. Narrator testing is excluded by the
+[current library scope](library-scope.md).
 
 `FilterChipsFixture` registers read-only, removable, multilingual and wrapping
 examples. Its consumer handlers demonstrate explicit collection removal/reset.
@@ -130,6 +141,6 @@ Its completed comparison is separate from acceptance; differing pixels keep
 
 Acceptance remains in progress. Exact source/native raster parity, enabled-motion
 timelines and cancellation, complete typography/RTL/resource customization,
-text/display scaling, contrast schemes, Narrator, broader UI Automation and
+text/display scaling, component theme resources, broader UI Automation and
 native ARM64 runtime must be evidenced before acceptance. ARM64 cross-compilation
 does not establish native runtime behavior.

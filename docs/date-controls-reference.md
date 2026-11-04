@@ -1,5 +1,12 @@
 # Calendar and date-control source contract
 
+The `0.1.0-preview.20261031.80` milestone accepts Date Picker (Calendar and
+Date Picker controls) and Date Range Picker on x64. Light/Dark states, physical
+pointer/keyboard/focus, native 150% no-clipping cases, static reduced-motion
+geometry and independent package-consumer compilation passed. ARM64 is
+build-only and runtime-unverified. Older exact visual and platform comparisons
+below remain historical diagnostics outside this milestone's five checks.
+
 `BleeckerCalendar`, `BleeckerDatePicker` and `BleeckerDateRangePicker` now have
 native controls and a registered Dates catalog fixture. Their browser producer
 contract remains the acceptance reference. Implementation and targeted runtime
@@ -41,7 +48,7 @@ The harness uses HTML standards mode (`CSS1Compat`), a fresh component mount
 per endpoint, explicit viewport scroll reset and device scale 1. It records
 viewport offsets and range-card geometry. These details matter when the
 source's 360px minimum range card exceeds a constrained viewport. Enabled
-motion timelines, Windows scaling and forced-color/Narrator behavior remain
+motion timelines, Windows scaling and component theme/automation behavior remain
 separate acceptance work. Endpoint frames finish animations under reduced
 motion; their durations cannot establish normal-motion timing.
 
@@ -314,6 +321,15 @@ contrast transitions remain gated to isolated hosted runners by the existing
 
 ### Text metrics and remaining acceptance
 
+The local `0.1.0-tabs-motion-local` candidate extracts the date outer-shadow
+renderer into `BleeckerCssShadow` for reuse by Tabs. Date recipes remain behind
+the existing adapter. A fresh 188-frame replay at both widths preserves every
+preceding live day/trigger/popup shadow graph: 4,680 days, 84 triggers and 20
+popups. Geometry, paint, real input and disposal checks also pass. Evidence is
+in `artifacts/current/tabs-motion-date-regression`; exact raster and normal
+native motion acceptance remain open. This replay reads system settings without
+changing them and does not run an OS contrast campaign.
+
 Typography measurements are now recorded separately in
 `tests/Reference/DateTypography.json`: 6,076 text entries across the same 188
 frames. The optional `--typography` collector mode combines live DOM text ranges
@@ -370,8 +386,9 @@ additional date/content matrices and enabled-motion behavior remain open.
 
 The Dates fixture and independent NuGet tests are registered. Acceptance still
 requires exact glyph/raster/shadow and enabled/reduced-motion comparisons, the
-remaining customization/lifecycle matrices, real scaling, Windows contrast,
-Narrator and native ARM64 execution. The public wiki remains unavailable, so
+remaining customization/lifecycle matrices, real scaling, component theme and
+automation behavior, and native ARM64 execution. Narrator and OS contrast
+campaigns are excluded by the [current library scope](library-scope.md). The public wiki remains unavailable, so
 this contract is maintained here.
 
 The shadow checkpoint passes 144 regression tests and the four focused x64

@@ -17,10 +17,10 @@ public sealed partial class DataTableFiltersFixture
 {
     internal async Task VerifyShadowPointerAsync(BleeckerColorScheme scheme, string folder)
     {
-        using var stream = typeof(DataTableFiltersFixture).Assembly.GetManifestResourceStream("Orchard.Catalog.Reference.SelectShadowPointer.json")!;
+        using var stream = CatalogReferenceResources.Open(typeof(DataTableFiltersFixture).Assembly, "Orchard.Catalog.Reference.SelectShadowPointer.json")!;
         using var buffer = new MemoryStream(); await stream.CopyToAsync(buffer); var bytes = buffer.ToArray(); using var document = JsonDocument.Parse(bytes);
         var sample = document.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("scheme").GetString() == scheme.ToString());
-        var root = (Grid)XamlRoot.Content; var table = new SelectFilterTable();
+        var root = CatalogFixtureRoot.From(XamlRoot); var table = new SelectFilterTable();
         var view = new BleeckerDataTableSelectFilter { Table = table, ColumnId = "status", Options = new[] { new BleeckerSelectOption("Draft", "Draft"), new BleeckerSelectOption("Published", "Published") }, Width = 520, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(16) };
         var outsideClicks = 0;
         var outside = new Button { Name = "ShadowOutside", Width = 16, Height = 16, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(192,178,0,0), Template = (ControlTemplate)XamlReader.Load("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border Background='Transparent'/></ControlTemplate>") };
@@ -32,7 +32,7 @@ public sealed partial class DataTableFiltersFixture
         {
             await ReadyAsync(() => view.IsLoaded && table.Subscribers == 1); view.ApplyTemplate(); await MainWindow.AwaitPresentationAsync(view); await input.AcquireAsync(outside); outsideClicks = 0;
             var select = Select(view);
-            Popup Popup() => VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Single(item => item.Child is Border { Name: "PopupBorder" });
+            Border Popup() => CatalogFixtureRoot.PopupBorder(XamlRoot);
             foreach (var point in sample.GetProperty("snapshots").EnumerateArray())
             {
                 var phase = point.GetProperty("phase").GetString()!; var expected = point.GetProperty("state"); object? receipt = null;
@@ -45,9 +45,9 @@ public sealed partial class DataTableFiltersFixture
                 object? shadow = null; bool? shadowClosed = null;
                 if (open)
                 {
-                    await MainWindow.AwaitPresentationAsync((FrameworkElement)Popup().Child); var box = Bounds((FrameworkElement)Popup().Child, root);
+                    await MainWindow.AwaitPresentationAsync(Popup()); var box = Bounds(Popup(), root);
                     Require(box.X == 16 && box.Y == 60 && box.Width == 176 && box.Height == 118 && !box.Contains(new Windows.Foundation.Point(200,186)), "Shadow input changed the source popup box or outside point.");
-                    surface = Descendants<BleeckerOverlaySurface>(Popup().Child).Single(item => item.Name == "PopupSurface"); shadow = DescribeShadow((FrameworkElement)Popup().Child);
+                    surface = Descendants<BleeckerOverlaySurface>(Popup()).Single(item => item.Name == "PopupSurface"); shadow = DescribeShadow(Popup());
                 }
                 else if (surface is not null) { shadowClosed = ShadowIsCleared(surface); Require(shadowClosed.Value, "Shadow input dismissal retained its Composition layers."); }
                 var target = Bounds(outside, root); Require(target.X == 192 && target.Y == 178 && target.Width == 16 && target.Height == 16, "Shadow input lost its actual source target rectangle.");

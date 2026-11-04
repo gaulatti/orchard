@@ -6,12 +6,16 @@
 The application owns its nullable numeric value, inline prefix/suffix and
 culture. It has no requests, timers, commands or data collection of its own.
 
-The observable acceptance contract is all four number formats with source
+The observable component contract includes all four number formats with source
 rounding/precision, empty missing/NaN values, signed zero/infinity, live updates,
 retained consumer content, noninteractive text accessibility, source tabular
-numerals and refined tracking, wrapping and theme-aware text. Full acceptance
-also requires native raster, scaling, contrast, Narrator and ARM64 runtime
-evidence; these remain open until separately verified.
+numerals and refined tracking, wrapping and theme-aware text. Metric is accepted
+for the [x64 milestone](acceptance-contract.md) in preview .18: its five recorded
+checks cover Light/Dark states, consumer-slot input and focus, native 150%
+scaling, static reduced-motion behavior and independent package compilation.
+ARM64 runtime remains unverified; raster parity is not a milestone gate.
+Narrator and OS contrast campaigns are excluded by the current
+[library scope](library-scope.md).
 
 ```xml
 <orchard:BleeckerMetric Value="1248" Language="en-US" Suffix=" reviews" />
@@ -84,8 +88,27 @@ format/culture/prefix updates and deliberate outside focus, with zero consumer
 focus/load/unload events. Eight slot-layout checks cover 140/320-DIP widths and
 both directions/themes with zero placement error. The expanded audit rejects
 eight corruptions, including lost focus and missing lifecycle verification.
+
+The [exact published v7 NuGet-consumer check](evidence/theme-toggle-v7-lifecycle-v1/checkpoint.json)
+also runs Metric in its full [Light/Dark consumer result](evidence/theme-toggle-v7-lifecycle-v1/full-consumer-result.json).
+Its package-reference x64 assembly uses the released `Orchard.dll` and verifies
+compact, JPY and EUR formatting, bound null/live values, accessible text and
+tabular typography. It mounts an original consumer button as a rich suffix,
+changes Metric's value, and asserts that the button remains loaded and focused
+without focus or unload events. This closes the current independent x64
+consumer evidence gap; it does not close the full visual, customization,
+scaling or native ARM64 matrices.
+
 Twelve raw whole-frame comparisons show 12,286 differing
 pixels with zero masks/resampling. Exact baseline/glyph/wrapping parity is open;
 the browser canvas uses the pinned source's actual background variables.
 Earlier rich-slot startup, small-glyph capture and nullable-binding failures
 remain under `artifacts/metric-*` as diagnostics. No component is fully accepted.
+
+Caller automation-name overrides, including empty values and styles, follow
+[the shared metadata contract](automation-metadata.md).
+
+The [constrained rich-content regression](rich-content-layout.md) additionally
+checks both slots at 72/140/320 DIPs, including live size changes and empty values,
+in both themes and directions. It qualifies placement and retained ownership,
+not complete source glyph/wrapping parity.

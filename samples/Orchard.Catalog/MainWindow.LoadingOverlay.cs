@@ -16,7 +16,7 @@ public sealed partial class MainWindow
         using var input = new NativeInputSession(CatalogRoot.XamlRoot, folder, "loading-overlay"); await input.AcquireAsync(ComponentSearch);
         var root = CatalogRoot.XamlRoot; var size = root.Size;
         Require(root.RasterizationScale == 1 && new Windows.UI.ViewManagement.UISettings().TextScaleFactor == 1, "Loading overlay reference requires display/text scale 1.");
-        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("Orchard.Catalog.Reference.LoadingOverlay.json") ?? throw new InvalidOperationException("Loading overlay reference is missing.");
+        using var stream = CatalogReferenceResources.Open(typeof(MainWindow).Assembly, "Orchard.Catalog.Reference.LoadingOverlay.json") ?? throw new InvalidOperationException("Loading overlay reference is missing.");
         using var reference = JsonDocument.Parse(stream);
         var host = new Canvas { Width = size.Width, Height = size.Height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, UseLayoutRounding = false };
         Grid.SetRowSpan(host, CatalogRoot.RowDefinitions.Count); Grid.SetColumnSpan(host, CatalogRoot.ColumnDefinitions.Count);
@@ -96,7 +96,9 @@ public sealed partial class MainWindow
                 await input.ClickAsync(activePortal, localPoint: new Point(90, 36)); var pointerBlocked = actions == keyboardActivations;
                 var focusAfterPointer = (FocusManager.GetFocusedElement(root) as FrameworkElement)?.Name;
                 var neutralRootFocused = ReferenceEquals(FocusManager.GetFocusedElement(root), root.Content);
-                if (neutralRootFocused) await input.KeyAsync(0x20, CatalogRoot);
+                // The root's temporary tab stop is restored after pointer focus clears;
+                // WinUI may then drop that transient focus before the next key.
+                input.Key(0x20); await AwaitPresentationAsync(host);
                 var pointerClearedActivation = actions == keyboardActivations;
                 if (neutralRootFocused) await input.KeyAsync(0x1B, CatalogRoot);
                 else { await input.RequireForegroundAsync(); input.Key(0x1B); }

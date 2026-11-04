@@ -2,13 +2,26 @@ param(
     [string]$Package = 'artifacts/packages/Gaulatti.Orchard.0.1.0.nupkg',
     [ValidateSet('x64', 'ARM64')][string]$Platform = 'x64',
     [string]$Output = 'artifacts/package-consumer',
-    [switch]$BuildOnly
+    [switch]$BuildOnly,
+    [switch]$CompileOnly
 )
 $ErrorActionPreference = 'Stop'
+if ($BuildOnly -and $CompileOnly) { throw 'Choose BuildOnly or CompileOnly, not both.' }
 $repository = Split-Path $PSScriptRoot -Parent
 $packagePath = (Resolve-Path -LiteralPath $Package).Path
 $outputPath = [IO.Path]::GetFullPath($Output)
 New-Item -ItemType Directory -Path $outputPath -Force | Out-Null
+$appOutput = Join-Path $outputPath 'app'
+# The verifier reuses Output across architectures. A prior ARM64 native DLL in
+# app can survive an x64 publish and make an otherwise valid consumer fail.
+if (Test-Path -LiteralPath $appOutput) {
+    if ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($appOutput)) -ne $outputPath -or
+        [IO.Path]::GetFileName($appOutput) -ne 'app' -or
+        ((Get-Item -LiteralPath $appOutput -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Refusing to clear package consumer output outside its direct app directory.'
+    }
+    Remove-Item -LiteralPath $appOutput -Recurse -Force
+}
 foreach ($reportName in @('result.json', 'runtime.json', 'cleanup.json')) {
     $reportPath = Join-Path $outputPath $reportName
     if (Test-Path -LiteralPath $reportPath) { Remove-Item -LiteralPath $reportPath }
@@ -16,13 +29,13 @@ foreach ($reportName in @('result.json', 'runtime.json', 'cleanup.json')) {
 $archive = [IO.Compression.ZipFile]::OpenRead($packagePath)
 try {
     $entries = @($archive.Entries | ForEach-Object FullName)
-    foreach ($required in @('buildTransitive/Gaulatti.Orchard.targets', 'README.md', 'licenses/LICENSE-Bleecker.txt', 'licenses/LICENSE-Lucide.txt', 'licenses/LICENSE-Radix.txt', 'licenses/LICENSE-D3-Shape.txt', 'licenses/LICENSE-EsToolkit.txt', 'licenses/LICENSE-Recharts.txt', 'licenses/LICENSE-Skia.txt',
-        'assets/fonts/EncodeSans-Regular.ttf', 'assets/fonts/EncodeSans-Medium.ttf', 'assets/fonts/EncodeSans-SemiBold.ttf',
+    foreach ($required in @('buildTransitive/Gaulatti.Orchard.targets', 'README.md', 'licenses/LICENSE-Bleecker.txt', 'licenses/LICENSE-Lucide.txt', 'licenses/LICENSE-Radix.txt', 'licenses/LICENSE-FloatingUI.txt', 'licenses/LICENSE-D3-Shape.txt', 'licenses/LICENSE-EsToolkit.txt', 'licenses/LICENSE-Recharts.txt', 'licenses/LICENSE-Skia.txt',
+        'assets/fonts/EncodeSans-Regular.ttf', 'assets/fonts/EncodeSans-Medium.ttf', 'assets/fonts/EncodeSans-SemiBold.ttf', 'assets/fonts/EncodeSans-Bold.ttf',
         'assets/fonts/LibreFranklin-Regular.ttf', 'assets/fonts/LibreFranklin-SemiBold.ttf',
-        'assets/fonts/OFL-EncodeSans.txt', 'assets/fonts/OFL-LibreFranklin.txt', 'assets/images/gaulatti-logo.svg')) {
+        'assets/fonts/OFL-EncodeSans.txt', 'assets/fonts/OFL-LibreFranklin.txt', 'assets/images/gaulatti-logo.svg', 'assets/images/BleeckerLogo.png')) {
         if ($required -notin $entries) { throw "Missing package entry: $required" }
     }
-    if (@($entries | Where-Object { $_ -match '\.ttf$' }).Count -ne 5) { throw 'Package must contain each bundled font exactly once.' }
+    if (@($entries | Where-Object { $_ -match '\.ttf$' }).Count -ne 6) { throw 'Package must contain each bundled font exactly once.' }
     if ($entries | Where-Object { $_ -match 'Catalog|Tests|\.cs$' }) { throw 'Application-facing package contains development infrastructure.' }
     $assemblyEntries = @($archive.Entries | Where-Object { $_.FullName -match '^lib/[^/]+/Orchard\.dll$' })
     if ($assemblyEntries.Count -ne 1) { throw 'Package must expose exactly one portable Orchard assembly.' }
@@ -30,6 +43,7 @@ try {
     $entryStream = $assemblyEntries[0].Open()
     try { $entryStream.CopyTo($assemblyStream) } finally { $entryStream.Dispose() }
     $assemblyStream.Position = 0
+    $packageAssemblySha256 = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($assemblyStream.ToArray())).ToLowerInvariant()
     $pe = [System.Reflection.PortableExecutable.PEReader]::new($assemblyStream)
     try {
         if ($pe.PEHeaders.CoffHeader.Machine -ne [System.Reflection.PortableExecutable.Machine]::I386 -or
@@ -71,15 +85,58 @@ try {
     $config.Save($configPath)
     Push-Location $consumerSource
     try {
-        dotnet restore $project --configfile $configPath --packages "$consumerRoot/packages" -p:Platform=$Platform -p:OrchardPackageVersion=$version
+        $compileProperties = if ($CompileOnly) { @('-p:SelfContained=false', '-p:WindowsAppSDKSelfContained=false') } else { @() }
+        dotnet restore $project --configfile $configPath --packages "$consumerRoot/packages" -p:Platform=$Platform -p:OrchardPackageVersion=$version @compileProperties
         if ($LASTEXITCODE -ne 0) { throw 'Clean package consumer restore failed.' }
-        dotnet publish $project -c Release -p:Platform=$Platform -p:OrchardPackageVersion=$version --no-restore -o "$outputPath/app"
-        if ($LASTEXITCODE -ne 0) { throw 'Clean package consumer publish failed.' }
+        if ($CompileOnly) {
+            dotnet build $project -c Release -p:Platform=$Platform -p:OrchardPackageVersion=$version @compileProperties --no-restore -o $appOutput
+            if ($LASTEXITCODE -ne 0) { throw 'Clean package consumer compile failed.' }
+        }
+        else {
+            dotnet publish $project -c Release -p:Platform=$Platform -p:OrchardPackageVersion=$version --no-restore -o $appOutput
+            if ($LASTEXITCODE -ne 0) { throw 'Clean package consumer publish failed.' }
+        }
     }
     finally { Pop-Location }
     $restoredPackage = "$consumerRoot/packages/gaulatti.orchard/$version/gaulatti.orchard.$version.nupkg"
     if ((Get-FileHash -LiteralPath $packagePath).Hash -ne (Get-FileHash -LiteralPath $restoredPackage).Hash) {
         throw 'Consumer restored a different package from the one under test.'
+    }
+    $canvasPath = Join-Path $appOutput 'Microsoft.Graphics.Canvas.dll'
+    if (-not (Test-Path -LiteralPath $canvasPath -PathType Leaf)) { throw 'Compiled consumer is missing native Win2D.' }
+    $canvasStream = [IO.File]::OpenRead($canvasPath)
+    try {
+        $canvasPe = [System.Reflection.PortableExecutable.PEReader]::new($canvasStream)
+        try { $canvasMachine = $canvasPe.PEHeaders.CoffHeader.Machine.ToString() }
+        finally { $canvasPe.Dispose() }
+    }
+    finally { $canvasStream.Dispose() }
+    $expectedCanvasMachine = if ($Platform -eq 'ARM64') { 'Arm64' } else { 'Amd64' }
+    if ($canvasMachine -ne $expectedCanvasMachine) { throw "Native Win2D is $canvasMachine, expected $expectedCanvasMachine." }
+    if ($CompileOnly) {
+        foreach ($requiredOutput in @('PackageConsumer.exe', 'PackageConsumer.dll', 'Orchard.dll')) {
+            if (-not (Test-Path -LiteralPath (Join-Path "$outputPath/app" $requiredOutput))) {
+                throw "Compiled consumer is missing $requiredOutput."
+            }
+        }
+        $compiledAssemblySha256 = (Get-FileHash -LiteralPath "$outputPath/app/Orchard.dll").Hash.ToLowerInvariant()
+        if ($compiledAssemblySha256 -ne $packageAssemblySha256) { throw 'Compiled consumer has a different Orchard assembly.' }
+        $apphostStream = [IO.File]::OpenRead("$outputPath/app/PackageConsumer.exe")
+        try {
+            $apphostPe = [System.Reflection.PortableExecutable.PEReader]::new($apphostStream)
+            try { $apphostMachine = $apphostPe.PEHeaders.CoffHeader.Machine.ToString() }
+            finally { $apphostPe.Dispose() }
+        }
+        finally { $apphostStream.Dispose() }
+        $expectedMachine = if ($Platform -eq 'ARM64') { 'Arm64' } else { 'Amd64' }
+        if ($apphostMachine -ne $expectedMachine) { throw "Compiled consumer apphost is $apphostMachine, expected $expectedMachine." }
+        $verificationResult = [ordered]@{ compilePassed = $true; publishPassed = $false; runtimeVerified = $false;
+            frameworkDependent = $true; version = $version; platform = $Platform;
+            packageSha256 = (Get-FileHash -LiteralPath $packagePath).Hash.ToLowerInvariant();
+            orchardAssemblySha256 = $compiledAssemblySha256; apphostMachine = $apphostMachine;
+            isolatedConsumer = $consumerRoot
+        }
+        return
     }
     if ($BuildOnly) {
         $verificationResult = [ordered]@{ buildPassed = $true; runtimeVerified = $false; version = $version; platform = $Platform;

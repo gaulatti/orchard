@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
+using System.Text.Json;
 
 namespace Orchard.Catalog;
 
@@ -13,6 +15,47 @@ public sealed partial class MenusFixture : UserControl
     public MenusFixture() => InitializeComponent();
     private int actions;
     private void OnAction(object sender, RoutedEventArgs args) => Result.Text = $"Menu actions: {++actions}";
+    internal async Task VerifyInputAsync(BleeckerColorScheme scheme, string folder)
+    {
+        static async Task AwaitAsync(Func<bool> condition, string message)
+        {
+            for (var attempt = 0; attempt < 100; attempt++)
+            {
+                if (condition()) return;
+                await Task.Delay(20);
+            }
+            throw new InvalidOperationException(message);
+        }
+        using var input = new NativeInputSession(XamlRoot, folder, $"dropdown-menu-{scheme}");
+        await input.AcquireAsync(Trigger);
+        var before = actions;
+        await input.ClickAsync(Trigger);
+        await AwaitAsync(() => Menu.IsOpen, "Pointer did not open Dropdown Menu.");
+        try { await input.ClickAsync(Action); }
+        catch (TimeoutException) when (actions == before + 1 && !Menu.IsOpen)
+        {
+            // Native flyouts close on pointer-up before the popup can report PointerReleased.
+            // The exact physical pointer move and the single action callback prove delivery.
+        }
+        await AwaitAsync(() => !Menu.IsOpen && actions == before + 1,
+            "Pointer did not invoke and dismiss the menu action once.");
+        if (!Trigger.Focus(FocusState.Keyboard)) throw new InvalidOperationException("Menu trigger refused focus.");
+        input.Key(0x20);
+        await AwaitAsync(() => Menu.IsOpen, "Space did not reopen Dropdown Menu.");
+        input.Key(0x1B);
+        await AwaitAsync(() => !Menu.IsOpen, "Escape did not dismiss Dropdown Menu.");
+        await AwaitAsync(() => ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), Trigger),
+            "Dropdown Menu did not return focus to its trigger.");
+        if (Menu.AreOpenCloseAnimationsEnabled)
+            throw new InvalidOperationException("Dropdown Menu ignored reduced-motion behavior.");
+        await File.WriteAllTextAsync(Path.Combine(folder, $"dropdown-menu-input-{scheme}.json"), JsonSerializer.Serialize(new
+        {
+            passed = true, theme = scheme.ToString(), pointerActionRequests = actions - before,
+            keyboardOpened = true, escapeDismissed = true, focusRestored = true,
+            reducedMotion = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled,
+            hardwareInputSent = true
+        }));
+    }
     internal async Task VerifyAsync(BleeckerColorScheme scheme, string folder)
     {
         StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
@@ -132,7 +175,7 @@ public sealed partial class MenusFixture : UserControl
         RichAction.Content = content;
         RichAction.UpdateLayout();
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(RichAction);
-        Require(peer.GetName() == "Edit profile" && peer.GetPattern(PatternInterface.Invoke) is not null,
+        Require(peer.GetName() == "Edit fictional item" && peer.GetPattern(PatternInterface.Invoke) is not null,
             "Composed menu lost its native action name or invoke pattern.");
         foreach (var item in new MenuFlyoutItem[] { Action, InsetAction, RichAction, Checkbox, Compact })
         {
@@ -140,7 +183,7 @@ public sealed partial class MenusFixture : UserControl
             var layout = (Grid)root.Children[1];
             var shortcut = layout.Children.OfType<TextBlock>().Single(text => text.Name == "KeyboardAcceleratorTextBlock");
             var hasShortcut = !string.IsNullOrEmpty(item.KeyboardAcceleratorTextOverride);
-            Require((hasShortcut ? shortcut.Visibility == Visibility.Visible && shortcut.ActualWidth > 0 : shortcut.ActualWidth == 0) && shortcut.Margin == new Thickness(0),
+            Require((hasShortcut ? shortcut.Visibility == Visibility.Visible && shortcut.ActualWidth > 0 && shortcut.Text == item.KeyboardAcceleratorTextOverride : shortcut.ActualWidth == 0) && shortcut.Margin == new Thickness(0),
                 $"Menu shortcut layout mismatch: {item.Text}, hint={hasShortcut}, visibility={shortcut.Visibility}, width={shortcut.ActualWidth}, margin={shortcut.Margin}.");
         }
     }
@@ -178,6 +221,11 @@ public sealed partial class MenusFixture : UserControl
         }
         var sectionLayout = (Grid)VisualTreeHelper.GetChild(SectionLabel, 0);
         var sectionText = (TextBlock)sectionLayout.Children[1];
+        var unicodeLayout = (Grid)VisualTreeHelper.GetChild(UnicodeLabel, 0);
+        var unicodeText = (TextBlock)unicodeLayout.Children[1];
+        Require(unicodeText.Text == "STRASSE · FFI" && UnicodeLabel.Text == "Straße · ﬃ" &&
+            FrameworkElementAutomationPeer.CreatePeerForElement(UnicodeLabel).GetName() == "Straße · ﬃ",
+            "Menu section label lost full Unicode uppercase or caller-owned text semantics.");
         var originalLanguage = SectionLabel.Language;
         SectionLabel.Language = "tr-TR";
         SectionLabel.Text = "içerik";

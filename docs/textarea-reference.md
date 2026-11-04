@@ -1,11 +1,34 @@
 # Textarea source reference
 
-Textarea is in progress in the fixed parity inventory. `BleeckerTextarea` is a
+Textarea is accepted for the five-check `.58` x64 milestone. The extracted
+catalog passed 172 Light/Dark states at 320 and 640 client widths, with four
+physical pointer, keyboard, editing and focus sequences. The independent NuGet
+consumer compiled and passed 48 native 150% Light/Dark size, rows, width and
+error layouts without clipped editor, viewport or resize grip. Border paint
+settled with animations disabled. ARM64 built and its consumer compiled;
+runtime remains unverified. Older diagnostics below do not add milestone gates.
+
+`BleeckerTextarea` is a
 native `RichEditBox` with consumer-owned `Text`, `InputSize`, `Rows`, `IsError`
 and nullable `IsInvalid`. The latter maps an explicit accessibility override to
 `AutomationProperties.IsDataValidForForm`. The registered `TextareasFixture`
 shows sizes, rows, empty/error, disabled/read-only, constrained and Arabic examples.
-No component acceptance is claimed.
+
+The native RichEdit automation peer also combines its attached validity with
+`IsInvalid ?? IsError`. This keeps the Textarea invalid when a composing
+`BleeckerField` clears its own error while the Textarea still has one, and
+preserves an explicit `IsInvalid=false` override. The hidden x64 catalog check
+at `artifacts/current/text-validity-v2` exercises both text editors and Field
+composition without a visible or focused window. The later
+`0.1.0-text-media-v3-local` NuGet package has the same Orchard DLL bytes and
+passes fresh isolated x64 and ARM64 consumer builds. A fresh independent x64
+package host also passes 17 hidden native-peer validity cases spanning Input,
+Textarea and Field, including Textarea error, explicit override, Field precedence
+and Field-error removal. Its report is in
+`artifacts/current/text-media-v3-validity-x64-v2`; native ARM64 runtime remains
+open. The separately built, extracted x64 catalog archive also passes the
+hidden native-peer validity check; its Orchard DLL is not byte-identical to
+the NuGet DLL.
 
 ## Native preview and boundaries
 
@@ -195,9 +218,10 @@ races/cancellation and menu invocation need further runtime evidence.
 The direct native `ITextRange.Paste` experiment stowed-crashed at the clipboard
 boundary and is retained as a failure. The implementation instead retrieves
 plain text asynchronously and applies a selection edit after checking content,
-selection, view, enabled and read-only ownership. Complete-catalog integration, exact whole-frame
-raster equality, enabled motion, Windows scaling/contrast, Narrator and native
-ARM64 remain open. Cross-builds do not establish native ARM64 runtime acceptance.
+selection, view, enabled and read-only ownership. Complete-catalog integration,
+full rendered review, enabled motion, Windows scaling, component theme/automation
+behavior and native ARM64 remain open. Cross-builds do not establish native
+ARM64 runtime acceptance.
 
 ## Frozen browser contract
 
@@ -245,7 +269,7 @@ selection, clipboard, undo/redo, wrapping and overflow, read-only versus disable
 live size/row/error/theme updates, template replacement and unload/remount.
 Preserve the explicit accessibility override. Verify source geometry and raw
 raster comparisons without masks or resampling, actual Windows scaling, enabled
-and reduced motion, contrast, Narrator, x64 and native ARM64. Source geometry or
+and reduced motion, component theme/automation behavior, x64 and native ARM64. Source geometry or
 a successful build alone does not satisfy these criteria.
 
 ## Native context commands and consumer ownership
@@ -305,7 +329,7 @@ raw comparison (`artifacts/textarea-commands-regression-pixels.json`) reports
 frames, with no masks or resampling; visual parity is still open.
 Menu screenshots are evidence of the native result, not raw source raster
 acceptance. Clipboard-provider errors, remaining customization, enabled motion,
-scaling, contrast, Narrator and native ARM64 still require verification.
+scaling, component theme/automation behavior and native ARM64 still require verification.
 
 ## Live catalog integration
 

@@ -32,10 +32,31 @@
         <orchard:BleeckerButton x:Name="LoadingAction" Content="Run preview" AutomationProperties.Name="Run preview"
                                IsEnabled="{Binding IsOn, ElementName=ConsumerEnabled}"
                                IsLoading="{Binding IsOn, ElementName=LoadingSwitch}" CommandParameter="preview" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <orchard:BleeckerButton x:Name="SelfLoadingAction" Content="Start loading on activation" />
+            <orchard:BleeckerButton x:Name="FinishSelfLoadingAction" Variant="Secondary" Content="Finish loading" />
+        </StackPanel>
         <orchard:BleeckerButton Variant="Outline" HorizontalAlignment="Stretch" Content="Full-width action" />
         <orchard:BleeckerButtonGroup x:Name="GroupedActions" HorizontalAlignment="Left" AutomationProperties.Name="Preview actions">
             <orchard:BleeckerButton Variant="Secondary" Content="Preview" />
             <orchard:BleeckerButton Variant="Secondary" Content="Details" />
+        </orchard:BleeckerButtonGroup>
+        <TextBlock Text="Connected actions · wrapping international labels" Style="{StaticResource BleeckerBodyStyle}" />
+        <orchard:BleeckerButtonGroup x:Name="LongGroupedActions" Width="360" HorizontalAlignment="Left"
+                                    AutomationProperties.Name="International review actions">
+            <orchard:BleeckerButton x:Name="InternationalReview" Variant="Secondary" CommandParameter="international-review"
+                                   IsEnabled="{Binding IsOn, ElementName=ConsumerEnabled}">
+                <TextBlock Text="Review international coverage and retain the original action" TextWrapping="Wrap" />
+            </orchard:BleeckerButton>
+            <orchard:BleeckerButton Variant="Secondary"><TextBlock Text="東京の編集内容を確認して保存" TextWrapping="Wrap" /></orchard:BleeckerButton>
+            <orchard:BleeckerButton Variant="Secondary"><TextBlock Text="مراجعة التغطية الدولية وحفظ التغييرات" TextWrapping="Wrap" /></orchard:BleeckerButton>
+        </orchard:BleeckerButtonGroup>
+        <orchard:BleeckerButtonGroup x:Name="VerticalGroupedActions" Orientation="Vertical" Width="260" FlowDirection="RightToLeft"
+                                    HorizontalAlignment="Left" AutomationProperties.Name="Right-to-left review actions">
+            <Button x:Name="InternationalSave" CommandParameter="international-save" Style="{StaticResource BleeckerSecondaryButtonStyle}">
+                <TextBlock Text="مراجعة التغطية الدولية وحفظ التغييرات" TextWrapping="Wrap" />
+            </Button>
+            <Button IsEnabled="False" Style="{StaticResource BleeckerSecondaryButtonStyle}"><TextBlock Text="東京の編集内容を確認して保存" TextWrapping="Wrap" /></Button>
         </orchard:BleeckerButtonGroup>
         <orchard:BleeckerButton Variant="Secondary" MaxWidth="260" AutomationProperties.Name="Review international coverage">
             <TextBlock Text="Review international coverage · 東京 · São Paulo · القاهرة" TextWrapping="Wrap" />

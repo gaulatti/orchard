@@ -19,4 +19,57 @@ The registered fixture covers all variants, optional descriptions, international
 
 The rendered Bleecker Live reference measures 57.625 × 24px, with the typography, dot, padding and gaps above. A 320px fixture with label `REGIONAL COVERAGE TEMPORARILY DEGRADED` and description `Updates continue during local review` gives the browser badge 190.203125 × 39px and the description 121.796875px of width. The native regression checks the same 39px badge height and both allocated widths within 3px, then widens to 640px and narrows again to verify reflow. It retains a visible fixture and captures in `artifacts/smoke-status-layout-dot`.
 
-Full baseline/shaping and gamut comparison, widths below unbreakable-word minima, actual contrast settings, Narrator, text/display scaling, physical keyboard traversal and ARM64 runtime remain open. The inventory entry remains in progress.
+Full baseline/shaping and gamut comparison, widths below unbreakable-word minima,
+system text scaling, physical monitor-DPI changes and current native ARM64 runtime remain open. The badge is
+display-only; its input contract is the absence of an unwanted focus stop.
+Narrator and OS contrast campaigns are excluded by the current
+[library scope](library-scope.md). These historical checks do not add gates to
+the 2026-10-29 x64 milestone.
+
+The current package consumer passes 18 Light/Dark states and 26 metadata,
+binding and lifecycle contracts on the published preview DLL. Its isolated
+150% XAML rasterization check keeps the badge, label and description visible
+inside their bounds in both themes. Status Badge is display-only, has no focus
+stop or animation, and the package consumer compiles. All five x64 milestone
+checks pass; the component is accepted. ARM64 runtime is unverified.
+
+## Caller metadata
+
+Explicit `AutomationProperties.Name` and `AutomationProperties.HelpText` values
+take precedence over the label/description defaults, including empty strings,
+bindings, inherited explicit styles and ancestor implicit styles. A caller's
+`LabeledBy` association is retained even when its label is empty. Clearing the
+override restores the applicable style or label/description default. Live label
+updates, template replacement and remounting preserve caller bindings.
+
+The catalog's changing badge demonstrates empty caller metadata. The focused
+`--probe-hidden-status-badge` test runs in a source-built catalog or independent
+NuGet consumer. It covers all five palettes in both themes, constrained and wide
+layout in both text directions, and the caller metadata cases above. The
+preceding published library reproduces the local-empty override failure.
+Source raster/gamut comparison, physical monitor DPI, system text scaling and
+current native ARM64 execution remain separate open checks.
+
+The existing hidden catalog scaling fixture now checks the badge at 100%, 125%,
+150% and 200% isolated native XAML rasterization in both themes. It verifies the
+24px logical badge surface, 6px dot, visible label and description, caller-empty
+automation metadata, non-tab-stop semantics, placement inside the owned island,
+physical PNG dimensions and visible surface paint. Its 22 damaged-report cases
+include missing badge content, collapsed surface and unwanted tab focus. The
+fixture changes no Windows setting and does not establish system text scaling,
+physical monitor-DPI behavior, complete browser/native glyph parity or ARM64
+runtime. See `artifacts/current/status-badge-isolated-scale-v1` for the local
+report and PNGs.
+
+The source catalog, independent NuGet consumer and catalog archive each pass
+18 visual/layout states, 26 metadata/binding/style/lifecycle contracts and
+11 damaged-report checks with library `87755ce3…`. All nine earlier baseline
+captures and snapshots are unchanged. The source/catalog hosts mount all eight
+registered examples in both themes, including the explicit-empty metadata case.
+The tests stay hidden and record zero focus or activation. Their audit verifies
+source palette/typography recipes and existing constrained geometry; it does not
+claim complete browser/native glyph or gamut equivalence.
+
+```powershell
+./scripts/verify-status-badge.ps1 -AppDirectory <frozen-catalog-app> -Output <new-output-directory>
+```

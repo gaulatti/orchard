@@ -1,5 +1,35 @@
 # Catalog navigation
 
+The window's single `BleeckerModalHost` wraps the complete catalog root. It is
+registered against `MainWindow.xaml`, retaining the existing fixture registry
+and the appearance selector's requested theme. The hidden public-host probe
+loads Foundation, Scroll area, Popover, Hover card, Monitoring and Editorial in
+both themes and opens a diagnostic internal layer. This is root/layout evidence;
+it does not establish foreground input or a public AlertDialog implementation.
+Catalog fixtures that temporarily add native test content now resolve the
+`CatalogRoot` Grid through that modal host. The earlier direct cast from
+`XamlRoot.Content` to Grid failed before Pagination's lifecycle tests ran;
+the same stale cast was replaced in 32 fixture files. Focused x64 smoke passes
+Pagination, Tabs, Area Chart and Stat Card; the other touched fixture modes
+have compiled but have not all been rerun. See the
+[current checkpoint](evidence/data-table-pagination-font-v1/checkpoint.json).
+The Data Table filter and select-shadow fixtures now resolve the selector border
+through either a WinUI `Popup` or the catalog's modal host. Current x64 replay
+passes 138 filter states per theme and three shadow/pointer states per theme;
+the ARM64 catalog build passes without a native runtime claim. See the
+[hosted-select checkpoint](evidence/hosted-select-fixtures-v1/checkpoint.json).
+Header is registered immediately after Footer; its previously declared fixture
+must remain reachable through the same navigation registry as other components.
+The Footer fixture's variant selector presents Default, Custom links with caller
+input, and Minimal with no sections or accent. Each fictional demo remains
+available; presenting one variant at a time avoids a native WinUI crash when
+all three large footers are mounted together in the scrolling catalog. The
+foreground check visits all three variants in both themes and exercises the
+original Home item by physical pointer and keyboard input.
+Alert dialogs follows Header. Its fictional examples cover normal/destructive
+requests, a temporary loading state, and a caller-supplied wide square surface.
+The fixture accepts request events by updating its own open value.
+
 **Dates** follows Textareas and precedes Keyboard. It includes a controlled
 Calendar, normal and disabled Date Pickers, a Date Range Picker with presets,
 and the nine public date text/control styles. Its full-sequence check drives
@@ -101,7 +131,7 @@ empty titles, constrained widths, RTL and multilingual content. Focused
 `-Component section-header` uses the same navigation path and verifies the
 frozen source layouts, real heading peers, live bindings, remount/template
 replacement and physical forward/reverse Tab traversal. Complete text raster,
-contrast, scaling and Narrator acceptance remains open.
+theme contrast, scaling and remaining visual acceptance remain open.
 
 Dashboard Sections follows Section Headers. Focused `-Component dashboard-section`
 checks the frozen source's 639/640px viewport boundary, trailing/bottom action
@@ -254,10 +284,12 @@ baseline/occupied-row results in composed desktop captures, plus typography
 after content changes, fractional-origin moves, remount and template replacement.
 RTL glyph advance and complete glyph raster accuracy remain open.
 
-Focused `-Component font-audit` is a capture-only diagnostic for the five bundled
-font faces, canonical/legacy names, weight selection and explicit system/missing
+Focused `-Component font-audit` is a capture-only diagnostic for the five original
+bundled font faces, canonical/legacy names, weight selection and explicit system/missing
 family comparisons. `result.json` marks `captureOnly` true and `parityVerified`
 false. It is separate from the full acceptance suite.
+The newer sixth face, Encode Sans Bold, has dedicated App Tab Bar native badge
+and windowless DirectWrite coverage; this historical diagnostic does not capture it.
 
 Focused `-Component stepper-raster` captures the existing Stepper reference
 frame fully on screen and as a bitmap for all 44 source cases. Its independent
@@ -290,8 +322,8 @@ compilation pass. The full navigation/catalog fixture checks now also pass on
 native ARM64; see [runtime evidence](runtime-evidence.md) for architecture
 reports and the remaining platform acceptance.
 
-Text-size/density controls, the remaining unimplemented inventory and full
-keyboard/Narrator/responsive acceptance are still required. Catalog navigation
+Text-size/density controls and full keyboard/responsive acceptance are still
+required across the started inventory. Catalog navigation
 does not make any component's visual or interaction acceptance complete.
 
 For an explicit constrained-window runtime check, pass `-ClientSize width,height`
@@ -320,6 +352,11 @@ consumer-owned RGBA artwork, a typed link template, command availability,
 disabled, constrained international text and a failed source. Its focused
 runtime path is `scripts/smoke-catalog.ps1 -Component brand`; it also participates
 in the full catalog. See [the contract and current evidence](brand-lockup-reference.md).
+
+**Brand mark** follows Brand lockups in the component navigation. It demonstrates
+the original decorative Sabella template image at 16, 32, 64 and 96 DIPs,
+disabled rendering, and live caller-owned size and tint changes. It adds no
+navigation action to the image. See [the Brand Mark contract](brand-mark.md).
 
 The **Bauhaus backgrounds** page follows Brand lockups. It shows four variants,
 RGBA image blending, square/tall layouts and the missing application-owned hero

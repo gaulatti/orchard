@@ -1,5 +1,11 @@
 # Line Chart frozen contract and acceptance
 
+For the 2026-10-29 x64 milestone, Line Chart is accepted: the exact .81 catalog
+passes Light/Dark states and physical pointer/keyboard/focus; the independent
+.81 package consumer compiles and passes four native 150% no-clip cases with
+static geometry under reduced motion. ARM64 runtime is unverified. Older
+checkpoint gaps below are historical and outside this milestone.
+
 Ordinary chart inspection initializes from the current XAML-root focus owner
 before handling Left, Right or Enter. Pinned WinUI 2.3.9 raises `GotFocus`
 asynchronously, so a key can precede that notification after Tab assigns focus.
@@ -43,6 +49,16 @@ these margins. The legend's measured size also removes space from the plot.
 At width 640 with the default two-series specimen, the plot runs X=60..620
 and Y=10..225. Hiding the legend increases the plot bottom to 265. A narrow
 240px chart wraps its legend and reduces the plot bottom to 201.
+
+The pinned component does not set `allowDataOverflow` on either axis.
+Recharts 3.8.1 defaults both axes to `false` and creates a line-specific plot
+clip only when an axis enables overflow. Orchard's default `plot.Clip = null`
+therefore follows this source contract; adding a plot rectangle clip would
+incorrectly trim source-permitted line edges. Chart-viewport overflow and
+the rendered edge appearance still need native visual review. See the pinned
+[component](https://github.com/gaulatti/bleecker/blob/a86059013cd59684ce452849278ea81e734f2066/src/components/line-chart.tsx),
+[axis defaults](https://github.com/recharts/recharts/blob/v3.8.1/src/state/selectors/axisSelectors.ts)
+and [conditional clip](https://github.com/recharts/recharts/blob/v3.8.1/src/cartesian/GraphicalItemClipPath.tsx).
 
 Each series uses its key/name unchanged, an explicit consumer color or its
 index in the shared ten-color palette, a monotone curve, stroke width 2 and no
@@ -90,7 +106,8 @@ the unchanged source and pinned Recharts 3.8.1. Native state regression coverage
 uses these captured outcomes. Catalog and independent package fixtures exercise
 the normal WinUI focus and native keyboard path; lifecycle remounts wait for
 actual Loaded/Unloaded events. Native accessible names, values,
-keyboard/pointer focus and ownership still require actual UIA/Narrator evidence.
+keyboard/pointer focus and ownership still require actual UIA evidence. Narrator
+testing is excluded by the [current library scope](library-scope.md).
 
 ## Evidence and implementation boundary
 
@@ -245,12 +262,14 @@ This checkpoint has 38 passing regressions and clean x64/ARM64 solution builds.
 The complete local x64 catalog passes Light/Dark at
 `artifacts/smoke-line-interaction-all`; hosted ARM64 interaction remains required.
 
-Remaining acceptance includes complete text/paint/legend and tooltip raster comparison,
-source line/tooltip animation, plot clipping, duplicate
+At this earlier checkpoint, broader verification included complete text/paint/legend and tooltip raster comparison,
+source line/tooltip animation, chart-viewport edge review, duplicate
 categories, date/object/boolean plotting and raw tooltip conversion, consumer
 overrides, complete unload/reload and retemplating, measured collection performance,
-contrast, Narrator, display/text scaling and native ARM64 checks. The inventory
-stays in progress; this control is not an accepted complete chart component.
+component accessibility metadata, display/text scaling and native ARM64 checks.
+Narrator and OS contrast campaigns are excluded by the
+[library scope](library-scope.md). The inventory
+was in progress under that earlier contract.
 
 The catalog's retained interaction sequence now waits for actual routed key
 release before changing focus or consumer data. Each injected key must deliver

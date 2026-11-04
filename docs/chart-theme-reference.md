@@ -1,10 +1,75 @@
-# Chart theme source contract (in progress)
+# Chart Theme source contract
+
+Chart Theme is accepted for the current x64 component-library milestone. The
+exact package consumer verifies 170 Light/Dark chart-theme checks and compiles
+independently. The catalog renders live theme resources and caller-owned series
+in both appearances. Chart Theme metadata and swatches are passive, with no
+keyboard/pointer action or animation; their static reduced-motion state is
+verified. Four native 150% package-consumer cases keep swatches and wrapped text
+inside 320/400 DIP bounds. This acceptance covers the shared theme metadata and
+swatches, not the separate chart controls. ARM64 is build-only and runtime-unverified.
+
+The records below describe earlier investigations and do not add acceptance
+gates to the current five-check milestone.
+
+The current source-built x64 catalog and the package-reference consumer each
+pass 170 hidden native checks across Line, Bar, Area, Scatter and Radar at
+`artifacts/current/chart-theme-radar-source-v2/audit.json` and
+`artifacts/current/chart-theme-radar-package-v1/audit.json`. The latter uses
+the previously qualified `0.1.0-chart-theme-scatter-v1-local` NuGet, whose
+cached archive hash matches the retained package; this run does not requalify
+the whole package or claim an isolated restore.
+Radar adds 22 checks for both themes and regular/scoped resources: real polygon
+fill/stroke and legend paint, fill opacity, live key/name changes, transparent
+caller brush identity and mutation, automatic restoration and scoped palette
+updates. The existing registered Radar catalog page remains the visual fixture.
+The independent audit rejects 20 damaged reports per host. Native ARM64,
+physical input and full chart appearance acceptance remain open. Both current
+fixture hosts compile for ARM64; that is build evidence only.
+
+The preceding source catalog and fresh isolated x64 NuGet consumer pass 148
+checks across Line, Bar, Area and Scatter at
+`artifacts/current/chart-theme-scatter-source-v1/audit.json` and
+`artifacts/current/chart-theme-scatter-package-native-v1/audit.json`.
+Scatter adds two series, verifying sea/desert palette entries, scoped brush
+changes, explicit transparent paint and live paint mutation in both themes.
+Its grid, axis and tooltip surface defaults resolve through the same token
+roles. Each host rejects 18 damaged variants and confirms no hardware input.
+The independent consumer restores package
+`0.1.0-chart-theme-scatter-v1-local` (SHA-256
+`1b8ed813dda5352cb2d1def41aa3dcd5e87b93b6fb486b2392908602a68f390b`)
+into a fresh Orchard cache; the ARM64 consumer also compiles with an ARM64
+apphost. Neither native ARM64 execution nor complete chart visual, tooltip
+interaction/effects, motion or scaling acceptance is claimed.
+
+The earlier Line/Bar/Area consumer verification passes 126 background native checks
+in both the catalog and independent x64 NuGet host. These checks use real plot
+geometry and legends: literal dictionary keys beat conflicting nested paths,
+live key/name changes update plots and labels, transparent and gradient brushes
+retain caller identity, clearing explicit paint restores the automatic palette,
+and local brand-brush mutations and light/dark changes reach both plots and
+legends. Default palette expectations are checked against the committed token
+JSON. The same fixture checks grid strokes and dashes, axis tick color/size,
+and tooltip surface defaults against the frozen chart theme. It invokes the
+production tooltip renderer at a controlled inspection index to verify actual
+content, heading weight and text colors, including live scoped overrides.
+This renderer check sends no input and does not establish pointer, keyboard,
+focus routing or tooltip effects. Both hosts reject 16 altered reports.
+
+Evidence is under `artifacts/current/chart-theme-defaults-catalog-native-v2`
+and `chart-theme-defaults-package-native-v1`. Run
+`scripts/verify-chart-theme-consumers.ps1` against a frozen host and its manifest
+to reproduce the checks. The shared fixture builds in independent x64 and ARM64
+consumers; native ARM64 execution is unverified. The library package and selected
+delivery archives are unchanged. These targeted checks do not accept complete
+chart visuals, tooltip effects, interaction, motion, scaling or chart families
+beyond Scatter.
 
 The frozen [Bleecker chart-theme source](https://github.com/gaulatti/bleecker/blob/a86059013cd59684ce452849278ea81e734f2066/src/components/chart-theme.ts)
 has SHA-256 `94e006606feb77fc8163d05812e83668b04916dcdbb818a8aa8dc0d49e08e750`.
 It exports `chartTheme`, `pickColor` and `ChartSeries`. It defines shared chart
 configuration rather than a standalone rendered component. The Windows
-inventory entry remains in progress; the public metadata API and palette
+inventory entry was then in progress; the public metadata API and palette
 fixture do not constitute accepted chart rendering.
 
 Colors are references to the active Bleecker CSS variables. They must remain
@@ -99,7 +164,7 @@ modules under `artifacts/chart-theme-reference`. Line, Bar and Area consume
 `ChartSeries.key`/`name` unchanged and select `s.color ?? palette[index % 10]`.
 Radar and Scatter use their extended series models with the same color
 precedence. Pie/Donut use each data item's explicit color; Sparkline uses its
-explicit color or the sea role. The future native series model must preserve
+explicit color or the sea role. The native series model preserves
 explicit brush ownership and use a live scoped resource reference only when
 that optional color is absent. An explicit value must not silently fall back
 to a palette color.
@@ -107,9 +172,10 @@ to a palette color.
 The independent package consumer exercises the public style types, source
 palette selection and real scoped XAML brush references across both root
 appearances. Fresh native reports are required before claiming those checks
-passed. The actual chart renderers, tooltip effects, Windows
-contrast/Narrator/scaling and the complete chart acceptance matrices remain
-unimplemented or unverified.
+passed. Actual chart renderer coverage is tracked below and in each chart's
+acceptance record; a palette specimen does not establish complete rendering,
+tooltip effects, scaling or native ARM64 acceptance. Narrator and OS contrast
+campaigns are excluded by the [current library scope](library-scope.md).
 
 `BleeckerChartSeries` supplies the native series model. `Key` and `Name` are
 consumer-owned strings and must be assigned before consumption; reading an
@@ -133,8 +199,9 @@ strings, brush mutation, transparent precedence, clearing color back to the
 live palette and retaining a nonsolid brush. Owned-screen captures require
 exact pixels for explicit, mutated, transparent and automatic states. The
 independent NuGet consumer also exercises the public model through real
-mounted native bindings. These remain series-model/specimen checks; actual
-Line/Bar/Area and other chart consumers are still required for acceptance.
+mounted native bindings. Those earlier results remain series-model/specimen
+checks; the current Line/Bar/Area boundary checks below exercise real plots and
+legends. Other chart-specific requirements remain with their inventory entries.
 
 The focused x64 series fixture passes both themes at
 `artifacts/smoke-chart-series-native`, with exact composed pixels for explicit,
@@ -145,8 +212,8 @@ notifications, a second fresh isolated consumer passes both themes at
 `artifacts/package-consumer-chart-series-binding`. Its package 0.1.0 SHA-256 is
 `c22fe9259f80cf649b55fb3a7f6e85680a75dd59735aca19e3aae85e8afc85bd`.
 Both architecture builds have zero warnings, all 32 regressions pass and token
-generation matches the pin. Full catalog, native ARM64 series, contrast,
-scaling and Narrator acceptance remain required.
+generation matches the pin. Full catalog, native ARM64 series, component theme
+and automation behavior, and scaling acceptance remain required.
 
 The complete local x64 catalog passes both themes with the notification-enabled
 model and all series paint regressions at
@@ -161,7 +228,8 @@ requires real mounted name/color bindings to update, including transparent and
 null color transitions; the native fixture requires the composed paint samples.
 These close the initial native series-model/runtime proof on both architectures.
 Actual chart renderers, complete visual/accessibility/scaling/performance
-acceptance and the unrelated required contrast gate remain open.
+acceptance remain open. The unrelated historical contrast gate retains its
+original run result but is excluded from the current library scope.
 
 The focused local x64 run passes both appearances at
 `artifacts/smoke-chart-theme-native`, with Windows animations off and display/
@@ -179,7 +247,8 @@ Package 0.1.0 has SHA-256
 `8e5f1d430e81d22ec3ff666bb6c3e2c4c49314961d92f75487b907d375f711ca`.
 The verifier restores into a new independent cache and uses no source project
 reference. Native ARM64 and enabled-animation evidence require the hosted run;
-the unrelated contrast and disabled-cursor failures remain required gates.
+the unrelated disabled-cursor failure remains a required gate. The historical
+contrast failure retains its result but is excluded from current acceptance.
 
 The complete local x64 catalog passes both appearances with the registered
 chart fixture and expanded contrast baseline diagnostics at

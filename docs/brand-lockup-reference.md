@@ -1,10 +1,38 @@
 # BrandLockup reference and acceptance
 
+The focused catalog fixture changes the actual `CatalogRoot` theme when it
+checks live inheritance. Changing the outer modal host could not override the
+root's explicit theme and gave a false component failure. This fixture repair
+does not change the public control or count as acceptance by itself.
+
+Brand Lockup is accepted in the `.30` preview under the
+[five-check x64 milestone](acceptance-contract.md). The matching `.30` package DLL passed the
+focused Light/Dark catalog route with physical pointer, Tab, Enter and focus,
+including live theme and disabled action checks. Four native 150% small/large
+cases in an independent x64 consumer kept decoded logos and wrapped names within
+their owners; the consumer compiled and ran. Both theme motion reports passed
+immediate endpoints with animations disabled. ARM64 runtime is unverified.
+Broader historical visual, motion and contrast review is outside these gates.
+
+The current native API exposes `IsLogoLoaded` and `LogoOpened` for the actual
+logo decoder, separately from element loading. `LogoFailed` remains the failure
+producer. Readiness resets when the source changes or decoding fails; an explicit
+null source remains unloaded. Header captures wait for this producer, matching
+the original browser capture's image decode boundary. The public APIs and async
+inline metric updates do not substitute a different logo.
+
+The private decoder used by dark and component contrast filtering remains live
+outside the window. Its translation rounds outward to physical pixels at the
+current rasterization scale. This avoids fractional ancestor render bounds and
+partially transparent capture edges while preserving caller layout, artwork and
+the visible effect surface. No system settings are changed.
+
+
 The frozen source is
 [`brand-lockup.tsx`](https://github.com/gaulatti/bleecker/blob/a86059013cd59684ce452849278ea81e734f2066/src/components/brand-lockup.tsx),
 SHA-256 `8b2319f72c31ffb0c5e775484ed3b59d2ceeb59a4e73a779c805053585d601e6`.
-Its downloaded source matches the inventory hash. The native implementation is
-in progress; complete visual and accessibility acceptance remains open.
+Its downloaded source matches the inventory hash. Broader historical visual and
+accessibility review remains open outside the current milestone.
 
 ## Required native contract
 
@@ -93,8 +121,9 @@ The implementation must verify logo-only/named, both sizes, empty/null labels,
 custom images and link templates, runtime updates, long/non-Latin content,
 constrained width, native pointer/keyboard activation, theme changes, reduced
 motion, package resources and an independent consumer. Full rendered source
-comparison, x64/ARM64, contrast, scaling and Narrator remain required before
-acceptance. The registered Brand lockups page includes those primary variants,
+comparison, x64/ARM64, component theme resources and scaling remain required
+before acceptance. Narrator and OS contrast campaigns are excluded by the
+[current library scope](library-scope.md). The registered Brand lockups page includes those primary variants,
 custom RGBA imagery, a typed consumer link template, disabled/command states,
 long Japanese/Arabic text, a constrained name and a failed source. The focused
 `scripts/smoke-catalog.ps1 -Component brand` path and the full catalog exercise

@@ -1,5 +1,84 @@
 # Checkbox
 
+## x64 milestone acceptance
+
+Checkbox passes the five checks in the [component-library acceptance contract](acceptance-contract.md)
+against the `0.1.0-preview.20261029.32` package. Its matching
+extracted x64 catalog passes 11 presentation states and 10 native physical
+input stages in each Light/Dark theme, including Space, Tab, box/label/description
+clicks, disabled rejection, RTL and focus. With animations already disabled,
+the glyph settles immediately without changing an OS setting. The independent
+package consumer compiles and runs; its hidden native island verifies the
+320-DIP checkbox's title, description and chrome do not clip at 150% in both
+themes. Reports remain in the existing
+`artifacts/current/context-menu-native-candidate/` directory. ARM64 builds
+remain runtime-unverified for this milestone.
+
+## Rich-content names and implicit text styles
+
+Direct consumer-owned rich labels and descriptions retain their default native
+automation names before first templating and after template removal. When a
+presenter exists, its displayed subtree remains authoritative. A template-backed
+model does not contribute a name through its `ToString()` while its presentation
+is absent. Explicit `AutomationProperties.Name` and `LabeledBy` retain precedence;
+collapsed children and named subtrees keep their existing semantics.
+
+The rich-text defaults helper also respects implicit setters declared inside the
+consumer content subtree, including merged dictionaries and `BasedOn` chains.
+Implicit styles need not populate the native `Style` property. Orchard leaves
+resource selection to WinUI and avoids writing local defaults over those
+declared setters. Explicit style changes release owned values; caller bindings
+and values survive unload. The helper detaches its observers and subtree root
+when the presentation is retired.
+
+The shared hidden `CheckboxContentFixture` verifies 72 source/archive checks and
+70 independent-consumer checks across Light and Dark. It covers direct and
+template-backed names, live text, explicit metadata, native toggle events,
+two-way bindings, implicit/merged/inherited styles, `RichTextBlock`, explicit
+style replacement and unload ownership. It also instantiates the existing
+Checkboxes catalog fixture with its explicit rich-label name intact. The gate
+rejects 35 corrupted reports, 16 retained wrong-name states, three retained
+wrong implicit-style states and eight actual unready observations per host.
+Two incorrect initial catalog test
+expectations remain distinguished from actual component failures.
+The earlier v2 harness recorded four source/archive and 13 source/consumer
+`IsLoaded` differences. A separate 24-case probe reproduced incomplete readiness
+in plain WinUI as well as Orchard: only three controls were loaded after the
+layout waits, while all 24 were loaded after a hidden native render and unloaded
+after removal. The v3 fixture renders its hidden root and asserts native
+readiness before observing mounted contracts. All shared raw checks now agree
+across source, consumer and archive, including `IsLoaded`; two source runs also
+produce identical reports. The original v2 evidence remains retained. This is a
+fixture correction with no library workaround or native toggle-policy change.
+All ten prior/source/consumer/archive native image pairs are byte identical.
+
+The v4 fixture also retains its readiness bitmap through native completion.
+Button and Checkbox readiness use the same `NativeRenderReadiness` helper; its
+separate forced-GC regression verifies actual render completion while recording
+the pinned runtime's unretained-owner counterexample. Normal fixtures do not
+force collection. Current source/package/archive replays pass 72/70/72 checks,
+including the original readiness, rich-name, style and binding contracts.
+
+Run `scripts/verify-checkbox-content.ps1` with a fresh `-Output` folder and the
+built `-AppDirectory`; use `-HostName PackageConsumer` for a restored consumer.
+These checks use hidden windows without focus, hardware input or system changes.
+They establish these component contracts, not whole Checkbox visual/motion,
+physical-input, scaling or native ARM64 acceptance. The combined preview is
+`0.1.0-checkbox-rich-v1-local`; its NuGet bytes remain unchanged. The catalog
+fixture revision is `0.1.0-checkbox-ready-v1-local`. Current evidence is in
+`artifacts/current/checkbox-loaded-checkpoint-v1.json`, separately from the
+historical campaigns below. Independent consumer builds reuse the previously
+verified package cache; they are not a new fresh restore.
+
+The consolidated v7 extracted x64 catalog and its independent NuGet consumer
+pass the same content probe against Orchard DLL `ff3e8379…`: 72 catalog and 70
+consumer checks in Light and Dark, including rich names, native toggles, caller
+bindings and implicit styles. Reports are under
+`artifacts/current/components-v7-checkbox-content-catalog-x64` and
+`artifacts/current/components-v7-checkbox-content-consumer-x64`. These qualify
+the current x64 package bytes for those contracts; full visual, physical-input,
+motion, scaling and native ARM64 acceptance remain open.
+
 The shared Input cursor handover regression verifies hovered border RGB and
 fractional brush opacity separately during all three stationary remounts:
 opaque sand with `.7` in Light, opaque white with `.25` in Dark. The prior
@@ -462,7 +541,7 @@ observation sees Arrow, and restored box hover sees UniversalNo. Rounded corners
 stationary enable/disable, occlusion/clipping, hit-testing, hide/show, unload,
 scrolling, RTL and shared Input ownership all pass the global visible-cursor gate.
 See [checked runtime archives](runtime-evidence.md). Full Checkbox visual,
-contrast/Narrator and scaling acceptance remains open.
+component theme/automation behavior and scaling acceptance remains open.
 
 The `b63424d` ARM64 run passes the remount/scroll checks, then loses the catalog
 foreground before RTL input. Desktop diagnostics now capture the actual
@@ -547,15 +626,29 @@ The complete local x64 run at `artifacts/smoke-brand-all` passes both appearance
 with all 85 pointer observations, including the 24 repeat transitions and shared
 Input cursor ownership. Hosted verification remains required.
 
-Acceptance remains open: native runtime/captures and exact browser comparison,
-dark/disabled/focus rendered references, full physical pointer/keyboard matrix
-(including the disabled input's cursor), consumer rich-content edge cases,
-non-Latin fallback glyphs, lifecycle/scaling, live system/contrast appearance,
-Narrator, exact focus/color/motion raster timing and ARM64 state acceptance.
+The older source-parity campaign tracked exact browser comparison, glyphs,
+cursor pixels, and motion raster timing. Those diagnostics do not add gates to
+the current five-check x64 milestone.
 Error styling is consumer-owned: the pinned source defines no built-in invalid
 variant. Local desktop text, display and animation preferences must remain
 unchanged. The repository wiki remote is unavailable, so this contract is
 documented here.
+
+The 2026-10-27 extracted v7 x64 catalog's focused Checkbox run failed before
+physical input because its live-theme fixture changed the outer modal host,
+while `CatalogRoot` owns the fixture theme. The corrected fixture now receives
+that owner from the catalog. A source-built rerun reached the disabled-pointer
+matrix and exposed a second fixture error: an integer cursor pixel at Y=277
+was rejected against a WinUI bound starting at Y=277.18, even though Orchard
+owned the hit and received the pointer event. Native input validation now tests
+the addressed pixel center against fractional element bounds. With these two
+catalog-only corrections, the focused source-built x64 run passes Light and
+Dark, including 10 physical-input stages and 90 disabled-pointer samples per
+theme. The [checkpoint](evidence/checkbox-theme-root-pixel-center-v1/checkpoint.json)
+retains both failures and the passing report hashes. The shared Input physical
+pointer route also passes against that source build. The existing v7 package
+was not rebuilt or requalified; full visual, motion, scaling, consumer and
+native ARM64 acceptance remained open at that earlier checkpoint.
 
 Shared cursor diagnostics now record per-root refresh/publication counts and
 the retained/restored producer cursor alongside disabled Checkbox failures.

@@ -1,5 +1,67 @@
 # Tooltip preview
 
+For the 2026-10-29 x64 milestone, Tooltip passes the five required checks:
+Light/Dark states across its four placements and content examples, physical
+pointer hover/leave and keyboard focus/Escape, 16 native 150% placement and
+viewport cases without clipping, immediate dismissal under reduced motion,
+and independent package-consumer compilation. ARM64 remains build-only and its
+runtime is unverified. Older diagnostics below are historical and do not add
+milestone gates.
+
+Current scope is the [component library and its fictional-data demos](library-scope.md).
+Narrator and OS accessibility/contrast campaigns are excluded.
+
+Inside `BleeckerModalHost`, Tooltip and Field Help Tooltip now use the shared
+portal plane. Their original control, consumer content, template/selector,
+description relationship and requested theme stay intact. Outside that host,
+the application-constrained native Popup path remains available. A private
+wrapper gates pointer input without changing caller enabled values or bindings.
+Unowned tooltips keep source z-index 180; modal-owned help uses overlay+1.
+Newer modals or Select scopes suspend older help. Help declared inside a Select
+option belongs to that active logical scope; owner unloading closes it once.
+The host's peer tree follows the same active popup scope and logical branches.
+
+Escape dismisses active help before its modal, Popover or Select owner. The
+source browser histories verify tooltip-only dismissal and retained trigger
+focus. Hidden native checks verify the dismissal decision and ownership; the
+current extracted x64 catalog also verifies physical keyboard delivery and
+native focus in both themes.
+
+The default style disables layout rounding, and the shared text renderer uses
+the pinned CSS layout-unit metrics. This prevents the popup container from
+changing body and arrow geometry. Placement snaps body coordinates to the
+actual raster scale; arrow alignment uses Floating UI's integer client extent.
+The default content slot supports original model data with `ContentTemplate`
+or `ContentTemplateSelector`, assigning the model before selecting its template.
+Live content, typography and foreground changes update that presentation.
+Replacement control templates can supply the built-in `PART_ContentHost` panel;
+templates that render their own content keep ownership of that rendering.
+
+`TooltipsFixture` includes a fictional Popover containing an original tooltip
+trigger. The frozen `tests/Reference/Tooltip.json` contains 40 light/dark states
+and four Escape histories, with two independent JSON/PNG captures matching byte
+for byte. The shared placement model matches all 40 source states. Current
+background native validation compares both popup paths, modal ownership,
+Select scope changes, field-help removal and loaded-window teardown.
+Those historical checks alone did not establish physical input/focus or scaling;
+the current x64 milestone evidence is stated above. Native ARM64 runtime is
+unverified.
+
+The [extracted-v7 x64 foreground probe](evidence/tooltip-foreground-v1/checkpoint.json)
+now verifies the Top specimen in both Light and Dark. A swept physical pointer
+entry opens it; moving below the trigger closes it. Physical Tab and Shift+Tab
+return keyboard focus and open it, and physical Escape dismisses it. The probe
+checks the catalog process identity and foreground window. Earlier one-step
+cursor injection was intermittent, so its failed reports are retained without
+claiming a component defect. UI Automation programmatic focus alone does not
+model keyboard focus. The control and XAML specimen are unchanged since this
+v7 archive; fresh v8 extraction and the remaining placements/transit, modal,
+timing, visual, scaling and ARM64 checks remain open.
+The [archive-identical v8 catalog file set](evidence/components-v8-linked-catalog-v1/checkpoint.json)
+also passes this focused Top hover/leave, Tab/Shift+Tab and Escape probe in
+both themes from a separate runnable directory. It does not close the broader
+Tooltip matrix or establish a fresh independent ZIP extraction.
+
 The programmatic appearance checks establish a genuine neutral pointer receipt
 at the fixture heading before opening tooltip specimens. At source `ba1434b`,
 `artifacts/smoke-stepper-motion-full` records LongTip closing after a delayed
@@ -46,7 +108,7 @@ The transit checkpoint passes 13 unit tests, x64 published catalog smoke (`artif
 
 Motion now uses the surface and motionExit duration tokens: delayed hover entry fades from 0 to 1 and scales .98 to 1 over 220ms with cubic-bezier(.22,1,.36,1); exit fades to 0 and scales to .98 over 150ms with CSS ease-in. Keyboard/programmatic/skip-window entry remains immediate. The template owns the transform, leaving the consumer's control transform untouched. IsOpen and Closed describe logical dismissal; the popup is removed after exit. Reopening cancels the old exit. Detaching or unloading the owner removes it immediately. Windows disabled animations bypass both animations; disabling animations during motion settles an open tooltip or removes a closing one.
 
-This is still in progress. The complete physical transit matrix, rendered normal-motion timing/curve comparison, measured hover/skip timing, modal ownership, collision corners and very small viewports, explicit nested theme overrides, scaled layouts, actual Windows contrast and Narrator require further work and verification. Exact shadow/font rasterization remains subject to rendered comparison. ARM64 compilation does not establish ARM64 runtime on this Intel host.
+This is still in progress. The complete physical transit matrix, rendered normal-motion timing/curve comparison, measured hover/skip timing, modal ownership, collision corners and very small viewports, explicit nested theme overrides, and scaled layouts require further work and verification. Shadow and font appearance remain subject to meaningful rendered comparison. ARM64 compilation does not establish ARM64 runtime on this Intel host.
 
 Motion checkpoint evidence: reduced-motion smoke at artifacts/smoke-tooltip-motion; final enabled-motion smoke at artifacts/smoke-tooltip-motion-duration; final isolated package consumer at artifacts/package-consumer-tooltip-motion. The catalog checks immediate entry, different reduced/normal dismissal lifetimes, interrupted exit/reopening and eventual popup removal. All pass; 13 unit tests and the final ARM64 build also pass. These checks do not yet measure the physical delayed-hover animation frame by frame.
 
@@ -100,3 +162,17 @@ including LongTip's exact 219 by 75 surface, but times out at the unchanged
 360-second limit after 934 captures. These passes do not establish the cause
 of the preceding LongTip failure or full-suite acceptance. Its diagnostic
 summary is `artifacts/tooltip-theme-diagnostic-full-summary.json`.
+
+On 2026-10-27, the source-built x64 catalog's Tooltip fixture was updated for
+its current `BleeckerModalHost` layout. Live appearance now changes
+`CatalogRoot`, which owns the trigger's inherited theme. The collision and
+wrapped-button specimens mount in that full-size Grid. The content-update
+check observes the visible consumer template instead of the hidden plain-text
+slot, and collision/motion checks inspect the mounted presentation and its
+viewport bounds rather than requiring a native `Popup`. The focused Tooltip
+smoke passes both appearances, including live theme restoration, templated
+content, collision placement, motion lifecycle and wrapped-button activation.
+The combined presentation smoke advances to Labels and fails its live-theme
+palette assertion. See
+`docs/evidence/tooltip-catalog-modal-host-v1/checkpoint.json`. This is a catalog
+regression correction; the library control and current package are unchanged.

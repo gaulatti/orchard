@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
 namespace Orchard.Catalog;
@@ -23,6 +24,18 @@ public sealed partial class ButtonsFixture : UserControl
             ButtonResult.Text = $"Command {parameter}: {invocations}";
         });
         LoadingAction.Command = previewCommand;
+        InternationalReview.Command = previewCommand;
+        InternationalSave.Command = previewCommand;
+        SelfLoadingAction.Click += (_, _) =>
+        {
+            SelfLoadingAction.IsLoading = true;
+            ButtonResult.Text = "Self-loading action busy";
+        };
+        FinishSelfLoadingAction.Click += (_, _) =>
+        {
+            SelfLoadingAction.IsLoading = false;
+            ButtonResult.Text = "Self-loading action ready";
+        };
     }
 
     internal async Task VerifyAsync(BleeckerColorScheme scheme)
@@ -143,6 +156,10 @@ public sealed partial class ButtonsFixture : UserControl
                     var underline = FindNamed<Border>(LoadingAction, "PART_LinkUnderline")!;
                     Require(underline.Background is SolidColorBrush line && presenter.Foreground is SolidColorBrush text && line.Color == text.Color,
                         "Link underline did not follow the rendered text state color.");
+                    var linkText = FindNamed<TextBlock>(LoadingAction, "PART_LinkText")!;
+                    Require(linkText.LineHeight == 24 && linkText.Text == (string)LoadingAction.Content &&
+                        linkText.Foreground is SolidColorBrush renderedText && presenter.Foreground is SolidColorBrush stateText && renderedText.Color == stateText.Color,
+                        "Plain Link text lost its source line height, original content or rendered state color.");
                 }
                 var suffix = state == "Normal" ? "" : state;
                 if (variant == BleeckerButtonVariant.Secondary && state == "PointerOver")
@@ -200,6 +217,36 @@ public sealed partial class ButtonsFixture : UserControl
         var groupedLast = Find<Button>(GroupedActions.Children[1])!;
         Require(groupedFirst.CornerRadius.TopRight == 0 && groupedFirst.BorderThickness.Right == 0 &&
             groupedLast.CornerRadius.TopRight == BleeckerTokens.Radii["button"], "BleeckerButton did not honor connected group edges.");
+        SelfLoadingAction.ApplyTemplate();
+        FinishSelfLoadingAction.ApplyTemplate();
+        var selfLoadingNative = Find<Button>(SelfLoadingAction)!;
+        var finishSelfLoadingNative = Find<Button>(FinishSelfLoadingAction)!;
+        ((IInvokeProvider)new ButtonAutomationPeer(selfLoadingNative).GetPattern(PatternInterface.Invoke)).Invoke();
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(SelfLoadingAction.IsLoading && !selfLoadingNative.IsEnabled && ButtonResult.Text == "Self-loading action busy",
+            "Activation did not enter the self-loading state and gate repeat activation.");
+        ((IInvokeProvider)new ButtonAutomationPeer(finishSelfLoadingNative).GetPattern(PatternInterface.Invoke)).Invoke();
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(!SelfLoadingAction.IsLoading && selfLoadingNative.IsEnabled && ButtonResult.Text == "Self-loading action ready",
+            "Finishing self-loading did not restore the original action.");
+    }
+
+    internal async Task VerifyForegroundInputAsync(NativeInputSession input)
+    {
+        var action = Find<Button>(LoadingAction) ?? throw new InvalidOperationException("Button lost its native action.");
+        var before = invocations;
+        await input.ClickAsync(LoadingAction);
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(invocations == before + 1 && ButtonResult.Text == $"Command preview: {invocations}",
+            "Button pointer click did not invoke its consumer command exactly once.");
+        Require(action.Focus(FocusState.Keyboard) && ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), action),
+            "Button native action did not retain keyboard focus.");
+        await input.KeyAsync(0x0D, action);
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(invocations == before + 2, "Button Enter did not invoke its consumer command exactly once.");
+        await input.KeyAsync(0x20, action);
+        await MainWindow.AwaitPresentationAsync(this);
+        Require(invocations == before + 3, "Button Space did not invoke its consumer command exactly once.");
     }
 
     private static T? Find<T>(DependencyObject owner) where T : DependencyObject
