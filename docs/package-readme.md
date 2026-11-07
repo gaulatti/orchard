@@ -6,12 +6,27 @@ keyboard/pointer/focus, 150% scaling without clipping, reduced motion, and
 package-consumer compilation. The release lists accepted components. ARM64 is
 build-only and runtime-unverified; raster/pixel parity is not a gate. Older
 component notes below describe historical checks and do not add release gates.
+
+Accepted x64 components in this preview:
+Accordion, Activity Item, Admin Shell, Alert, Alert Dialog, App Shell, App Tab Bar, Area Chart, Attention Surface, Auth Shell,
+Avatar, Bar Chart, Bauhaus Background, Brand Lockup, Brand Mark, Breadcrumb, Button, Button Group, Card, Chart, Chart Theme,
+Checkbox, Collection Filters, Command Spotlight, Context Menu, Dashboard Grid, Dashboard Section, Data List, Data Table, Data Table Column Toggle,
+Data Table Filters, Data Table Pagination, Data Table Toolbar, Date Picker, Date Range Picker, Detail Layout, Dialog Close Button,
+Donut Chart, Drawer, Dropdown Menu, Empty, Error State, Eyebrow, Feed Column, Feed Grid, Feed Item, Field, Field Help Tooltip,
+File Input, Filter Chip, Footer, Funnel Chart, Header, Header Select, Hero Carousel, Hover Card, Icon Badge, Icon Button, Input, Kbd, Label,
+Line Chart, Loading Overlay, Loading Spinner, Media Library, Menubar, Metric, Modal, Nav Menu, Navigation Menu, Notification Badge, OTP Input, Page Frame, Page Header,
+Pagination, Panel, Panel Layout, Pie Chart, Popover, Progress, Progress Stack, Radar Chart, Radial Bar Chart, Radio Group,
+Sankey Chart, Scatter Chart, Scroll Area, Search Input, Section Header, Secure Field, Segmented Control, Select, Separator, Sheet,
+Sidebar, Skeleton, Slider, Sonner, Sparkline, Stat Card, Status Badge, Stepper, Sunburst Chart, Switch, Table, Tabs, Textarea,
+Theme Toggle, Timeline, Toggle, Toggle Group and Tooltip. All 112 fixed
+inventory entries are accepted on x64.
+
 `BleeckerSkeleton` accepts caller-owned `Content`, `ContentTemplate` and
 `ContentTemplateSelector`. Content and opacity bindings survive template changes
 and remounts; child controls keep their own actions and accessible peers.
 `Width`, `Height`, `Padding` and content alignment remain caller-owned. The
 container stays decorative and follows native WinUI opacity composition.
-Normal pulse timing and final visual/platform acceptance remain open.
+Normal pulse timing remains outside this milestone's five x64 gates; ARM64 runtime is unverified.
 Orchard's scope is the reusable component library and its fictional monitoring
 and editorial demos. Narrator and Windows/OS contrast test campaigns are excluded;
 existing component accessibility metadata and theme support remain in scope.
@@ -125,7 +140,7 @@ menu before the parent modal handles it. Owner teardown retires the popup even
 after canceled closing. Live content, theme and presenter-style changes retain
 native layout. Local x64 catalog checks pass physical keyboard opening,
 Escape, right-click, original-item pointer selection, and owned Enter
-activation. The `0.1.0-preview.20261029.4` x64 package consumer compiles
+activation. The `0.1.0-preview.20261029.5` x64 package consumer compiles
 with zero warnings, and a physical owned-modal item click on the matching DLL
 invokes the original handler. Light/Dark native 150% checks keep the item
 within its presenter, and open/close animation stays disabled. Context Menu
@@ -144,15 +159,16 @@ default). Handle `ValueRequested` and assign the accepted value explicitly;
 rejected or unhandled edits restore the caller value. Edits accept ASCII digits,
 deletion compacts characters, and paste replaces the entire value. `IsSecure`
 uses protected native PasswordBox editors. The component adds no authentication
-or code-delivery service. Physical input, clipboard, scaling, full visual/motion
-and ARM64 runtime acceptance remain open.
+or code-delivery service. OTP Input passes the five x64 milestone checks;
+ARM64 runtime remains unverified.
 
 `BleeckerAppTabBar` binds `SelectedValue` to immutable `BleeckerAppTab` destinations
 in an observable `Tabs` collection. Supply a native `FontIconSource`, label,
 optional signed badge count and disabled state. Equal-width destinations preserve
 typed values; badges cap visually at `99+` while retaining the raw accessible
 count. The standalone compact component adds no app shell or navigation service.
-Full physical-input, visual/scaling and ARM64 runtime acceptance remain open.
+App Tab Bar passes the five x64 milestone checks, including native 150% layouts;
+ARM64 runtime remains unverified.
 
 `BleeckerSegmentedControl` binds one `SelectedValue` to immutable, value-keyed
 `BleeckerSegmentOption` entries in an observable `Options` collection. Values
@@ -182,8 +198,9 @@ keep their programmatic range. Inherited `MaxHeight` constrains height; source
 scrollbars reserve 6/15 DIPs and support both themes and RTL. `ScrollTo` uses
 native positive leading-edge offsets; actual offsets, viewport/extent values
 and `ViewChanged` remain public. It adds no data or virtualization policy.
-This local prototype's full visual, input, scaling, performance and platform
-acceptance remains open.
+For the x64 milestone, Light/Dark states, physical pointer/wheel/keyboard/focus,
+native 150% no-clipping, static reduced-motion behavior and independent
+package-consumer compilation pass. ARM64 runtime remains unverified.
 
 `BleeckerHoverCard` retains original trigger and content controls or models in
 an inline surface. Both slots support templates/selectors. `Side` is Top or
@@ -216,8 +233,8 @@ Handle `OpenRequested` and update `Open` to accept controlled transitions;
 models and templates/selectors. `Side`, `Align` and `SideOffset` control source
 placement, including RTL, collision shifting/flipping and negative offsets.
 `SurfaceStyle` customizes the private surface; inherited paint and typography
-properties remain public. Popover is an unaccepted prototype. Full visual,
-input/focus, nested modal, scaling and ARM64 runtime acceptance remain open.
+properties remain public. Popover passes the five-check x64 milestone; ARM64
+runtime remains unverified.
 
 `BleeckerBrandLockup.IsLogoLoaded` and `LogoOpened` expose the current native
 logo decoder's readiness, independently of element loading; `LogoFailed`
@@ -265,7 +282,11 @@ Header and footer wrappers follow the original native or template root's live
 `Canvas.ZIndex`, so Header and its mobile menu can overlap main content. Replaced
 or unloaded roots stop publishing stacking changes; empty slots reset to zero.
 The caller owns navigation, scrolling, values, commands and all application data.
-Complete visual, input, scaling and platform acceptance remain pending.
+For the x64 milestone, the package consumer covers 168 Light/Dark states and
+44 ownership checks, the catalog passes real header/body keyboard and pointer
+input in both themes, and the independent consumer verifies eight native 150%
+layouts without visible clipping. Static geometry remains settled with Windows
+animations disabled. ARM64 runtime is unverified.
 
 `BleeckerAdminShell` adds an original `Sidebar` beside a native scrolling Main
 region containing body and footer. Header/sidebar controls remain outside that
@@ -274,7 +295,11 @@ scroller. Body spacing follows viewport breakpoints at 640 and 1024 DIPs;
 models, templates and selectors. `Viewport` exposes the current ScrollViewer.
 Both shell controls keep their viewport minimum beneath local caller values,
 so clearing zero reveals the recipe and equal-valued overrides retain ownership.
-Their visual, input, scaling and platform acceptance remains in progress.
+For the x64 milestone, the independent package consumer covers 312 Light/Dark
+states and 72 ownership checks. The catalog passes real header, sidebar, body
+and footer input in both themes; the independent consumer verifies eight native
+150% layouts without visible clipping. Static geometry remains settled with
+Windows animations disabled. ARM64 runtime is unverified.
 
 `BleeckerThemeToggle` composes the three native icon-button sizes/variants with
 18 DIP Sun, Moon and Monitor vectors. `Mode` defaults to `System`. Handle
@@ -342,14 +367,16 @@ font/script runs, preserving the source's multilingual width and wrapping.
 12 DIP gaps and 16 DIP padding. Empty tracks remain reserved, row heights follow
 the tallest child, and original native children retain their state and commands.
 `MinColumnWidth`, `Gap` and `Padding` are bindable. Child alignment stays native;
-set Stretch when a child should fill its track. Full acceptance remains open.
+set Stretch when a child should fill its track. Feed Grid passes the five x64
+milestone checks; ARM64 runtime is unverified.
 
 `BleeckerFeedColumn` supplies a fixed title/count/filter header and independently
 scrolling body. `Title`, nullable numeric `Count`, solid `Accent`, `Filter` and
 native content/filter templates retain consumer ownership. `Viewport` exposes
 the current ScrollViewer after template application. Width and MinWidth default
 to 372 DIP; set both for another recipe width. Body Padding defaults to 12 DIP.
-Header updates retain controls and scroll state. Full acceptance remains open.
+Header updates retain controls and scroll state. Feed Column passes the five
+x64 milestone checks; ARM64 runtime remains unverified.
 The default Feed Column keeps its dark gradient and requests dark theme tokens
 for its content subtree, including composed Feed Items, in a Light host. Set
 `RequestedTheme` explicitly when replacing that default surface recipe.
@@ -434,7 +461,7 @@ Percent or Compact formats. `Language`, `Currency` and nullable `Decimals`
 control culture and precision. Original prefix/suffix elements and templates
 remain consumer-owned; the metric is non-tabbable accessible text. Null/NaN
 leave its numeric text empty. Source-format regression covers 680 browser
-cases; exact visual/platform acceptance remains in progress.
+cases. Metric passes the five x64 milestone checks; ARM64 runtime is unverified.
 
 `BleeckerTimeline` displays an observable `BleeckerTimelineItem` collection with
 consumer-owned titles, descriptions, opaque timestamps, statuses and icons.
@@ -480,7 +507,8 @@ values, and owns a clipped native shadow and Gaussian backdrop effect.
 Its full visual, motion and platform acceptance remains in progress.
 `BleeckerSparkline` supplies a compact monotone line from observable Data and a
 DataKey, with Height 40, optional Color and native inspection. ShowArea preserves
-the pinned source's unfilled Line output. Complete parity remains in progress.
+the pinned source's unfilled Line output. Sparkline passes the five x64
+milestone checks; ARM64 runtime is unverified.
 `BleeckerStatCard` composes Title, Value/ValueTemplate, an observable
 `BleeckerStatTrend`, optional Icon/Footer content and consumer Sparkline history.
 A Trend suppresses Description. Full visual/platform acceptance remains open.
@@ -910,8 +938,11 @@ absolute external hrefs use the Windows launcher. `SurfaceStyle`, `TriggerStyle`
 Live caller style setters, including `BasedOn` setters, override generated
 surface width and trigger height/padding/paint defaults. Clearing styles restores
 the scaled defaults; style bindings remain intact across refresh and remount.
-This component is a local preview: full raster/input/focus/Tab, motion,
-customization and performance acceptance remains open.
+Command Spotlight is accepted for the focused five-check x64 milestone. The
+package-matching catalog passes Light/Dark states; focused physical keyboard,
+pointer, Tab and focus behavior from the unchanged released control is reused.
+An independent package consumer passes native 150% no-clipping and static
+reduced-motion checks. ARM64 runtime remains unverified.
 
 `BleeckerHeroCarousel` retains caller-owned `BleeckerHeroCarouselItem` values,
 literal destinations, external intent, tags and native `ImageSource` instances.
@@ -949,10 +980,13 @@ with text, font, layout-size and DPI changes; empty text, removed tags, replaced
 templates and unload release owned graphics resources. Caller replacement
 templates continue to own their visuals.
 
-Hero Carousel remains a preview. Hidden layout, sampled palette and ownership
-checks do not establish physical input/focus, full raster/motion/customization
-or native ARM64 acceptance. The fictional catalog fixture demonstrates the
-component without product services.
+Hero Carousel is accepted for the focused five-check x64 milestone. The exact
+package-matching catalog passes Light/Dark states; the independent consumer
+passes native 150% layout and reduced-motion checks. Focused physical arrow,
+inactive-slide Tab/Enter and pointer evidence from the earlier released x64
+build remains valid because the Hero control, theme and catalog fixture source
+have not changed since that build. ARM64 runtime remains unverified. The
+fictional catalog fixture demonstrates the component without product services.
 
 ### AuthShell layout
 
@@ -990,6 +1024,9 @@ Buttons update local display text only. The component provides layout and
 content composition; authentication services and product workflows are outside
 the library. Hidden source runtime covers 104 states and 24 behavior checks in
 both themes, including actual layout, original model binding and native
-action/disabled semantics. Fresh delivery validation is in progress. Full
-visual, physical input/focus, scaling, lifetime, performance and native ARM64
-acceptance remain open; the strict browser/native image gate still fails.
+action/disabled semantics. The x64 milestone also verifies physical Tab, Space,
+pointer activation and caller-content retention in both themes, four native
+150% centered/split layouts without clipped regions or text, static behavior
+with animations disabled, and independent package-consumer compilation. ARM64
+runtime is unverified. Historical browser/native pixel differences are outside
+this milestone's acceptance gates.

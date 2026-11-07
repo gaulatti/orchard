@@ -11,17 +11,23 @@ initial input styles. See [Switch usage and acceptance](docs/switches.md) and
 [Checkbox usage and acceptance](docs/checkboxes.md).
 Full component parity and platform acceptance remain in progress.
 
-Download the [v7 preview](https://github.com/gaulatti/orchard/releases/tag/v0.1.0-preview.20261027.7)
-for the latest tested consumer crash fixes. Its
-[checkpoint](docs/evidence/theme-toggle-v7-lifecycle-v1/checkpoint.json)
-records the package hash, input and tooltip checks, and clean shutdown. The
-[matching x64 catalog ZIP](https://github.com/gaulatti/orchard/releases/download/v0.1.0-preview.20261027.7/Orchard.Catalog.0.1.0-preview.20261027.7.win-x64.zip)
-contains the exact NuGet library DLL; its extracted Monitoring and Editorial
-demo checks are recorded in the [x64 checkpoint](docs/evidence/catalog-v7-x64/checkpoint.json).
-The [ARM64 catalog ZIP](https://github.com/gaulatti/orchard/releases/download/v0.1.0-preview.20261027.7/Orchard.Catalog.0.1.0-preview.20261027.7.win-arm64.zip)
-contains the same library DLL and passed archive/architecture checks; see its
-[checkpoint](docs/evidence/catalog-v7-arm64/checkpoint.json). Native ARM64
-execution remains unverified.
+Download the [2026-10-31 `.89` preview](https://github.com/gaulatti/orchard/releases/tag/v0.1.0-preview.20261031.89)
+for the x64 component milestone. All 112 inventory entries are accepted:
+Accordion, Activity Item, Admin Shell, Alert, Alert Dialog, App Shell, App Tab Bar, Area Chart, Attention Surface, Auth Shell,
+Avatar, Bar Chart, Bauhaus Background, Brand Lockup, Brand Mark, Breadcrumb, Button, Button Group, Card, Chart, Chart Theme,
+Checkbox, Collection Filters, Command Spotlight, Context Menu, Dashboard Grid, Dashboard Section, Data List, Data Table, Data Table Column Toggle,
+Data Table Filters, Data Table Pagination, Data Table Toolbar, Date Picker, Date Range Picker, Detail Layout, Dialog Close Button,
+Donut Chart, Drawer, Dropdown Menu, Empty, Error State, Eyebrow, Feed Column, Feed Grid, Feed Item, Field, Field Help Tooltip,
+File Input, Filter Chip, Footer, Funnel Chart, Header, Header Select, Hero Carousel, Hover Card, Icon Badge, Icon Button, Input, Kbd, Label,
+Line Chart, Loading Overlay, Loading Spinner, Media Library, Menubar, Metric, Modal, Nav Menu, Navigation Menu, Notification Badge, OTP Input, Page Frame, Page Header,
+Pagination, Panel, Panel Layout, Pie Chart, Popover, Progress, Progress Stack, Radar Chart, Radial Bar Chart, Radio Group,
+Sankey Chart, Scatter Chart, Scroll Area, Search Input, Section Header, Secure Field, Segmented Control, Select, Separator, Sheet,
+Sidebar, Skeleton, Slider, Sonner, Sparkline, Stat Card, Status Badge, Stepper, Sunburst Chart, Switch, Table, Tabs, Textarea,
+Theme Toggle, Timeline, Toggle, Toggle Group and Tooltip. The [release note](docs/releases/2026-10-31-preview-89.md)
+records the five checks and package hashes. Download the matching
+[x64 catalog ZIP](https://github.com/gaulatti/orchard/releases/download/v0.1.0-preview.20261031.89/Orchard.Catalog.0.1.0-preview.20261031.89.win-x64.zip)
+or the [ARM64 build](https://github.com/gaulatti/orchard/releases/download/v0.1.0-preview.20261031.89/Orchard.Catalog.0.1.0-preview.20261031.89.win-arm64.zip).
+ARM64 runtime remains unverified.
 
 The earlier [v5 preview](https://github.com/gaulatti/orchard/releases/tag/v0.1.0-preview.20261027.5)
 has x64/ARM64 catalog ZIPs with the fictional Monitoring and Editorial demos.
@@ -89,9 +95,9 @@ The [Secure Field preview](docs/secure-field.md) supplies native password editin
 persistent reveal, caller-owned values and fictional catalog examples.
 The [Segmented Control preview](docs/segmented-control.md) supplies typed value
 selection with keyed options, Windows selection metadata and constrained layouts.
-The [App Tab Bar preview](docs/app-tab-bar.md) supplies typed destination selection,
+The [accepted App Tab Bar](docs/app-tab-bar.md) supplies typed destination selection,
 caller-owned Windows icons, capped badges and raw-count accessibility metadata.
-The [OTP Input preview](docs/otp-input.md) supplies controlled digit requests,
+The [accepted OTP Input](docs/otp-input.md) supplies controlled digit requests,
 native text/password slots and fictional caller-owned validation examples.
 The [Context Menu draft](docs/context-menu.md) supplies native caller-owned
 actions with a distinct context recipe, bindable modality and shared modal ownership. Input,
@@ -130,12 +136,13 @@ sanitized range values and routes changes through consumer-controlled requests.
 Guarded package tests match 182 source layouts and controlled ownership checks.
 Its visible desktop verification is pending.
 
-The [Theme Toggle draft](docs/theme-toggle.md) requests consumer-owned
+The [Theme Toggle component](docs/theme-toggle.md) requests consumer-owned
 Light/Dark/System changes with native icon-button variants and source labels.
 Guarded hidden XAML checks verify its normal geometry and caller metadata
-ownership. Its visible desktop verification is pending.
+ownership. The current x64 catalog passes physical input and Light/Dark states;
+an independent consumer passes 108 native 150% cases.
 
-The [FeedGrid preview](docs/feed-grid.md) auto-fills minimum-width columns,
+The [FeedGrid component](docs/feed-grid.md) auto-fills minimum-width columns,
 reserves empty tracks and retains original caller controls across resizing.
 The [FeedColumn preview](docs/feed-column.md) composes a fixed title/count/filter
 header with an independent native scrolling body and caller-owned content.
@@ -147,18 +154,18 @@ The [AppShell preview](docs/app-shell.md) composes original header/body/footer
 controls with a viewport minimum and caller-controlled header offset.
 The [Header prototype](docs/header.md) composes original brand/navigation and
 desktop/mobile actions with responsive, fixed/sticky/static layout.
-The [Popover prototype](docs/popover.md) anchors original caller content to an
+The [accepted Popover](docs/popover.md) anchors original caller content to an
 original trigger, with controlled requests, internal history and source
-placement. Hidden source-layout and ownership checks pass; full acceptance is
-in progress.
+placement. Its Light/Dark states, physical input, native 150% layout, reduced
+motion and package consumer pass on x64.
 The [HoverCard prototype](docs/hover-card.md) retains original trigger/content
 in an inline hover surface with source placement and opacity motion. Hidden
 layout, presentation-clock and ownership diagnostics pass; physical input and
 complete visual/platform acceptance remain open.
-The [ScrollArea prototype](docs/scroll-area.md) retains original content in a
+The [accepted Scroll Area](docs/scroll-area.md) retains original content in a
 native viewport with user orientation, programmatic offsets, reserved scrollbar
-space and template support. Hidden source-layout, ownership and thumb-body
-checks pass in the catalog and a fresh package consumer; full acceptance is open.
+space and template support. Its x64 Light/Dark, physical input/focus,
+native 150%, reduced-motion and package-consumer checks pass.
 The [AdminShell draft](docs/admin-shell.md) adds a retained sidebar and a native
 main scroller containing body and footer. Its independent native consumer matches
 312 initial and 16 scrolled source states and passes 66 ownership checks,
@@ -310,6 +317,10 @@ Build a local NuGet package and verify it independently:
 dotnet pack src/Orchard/Orchard.csproj -c Release -p:Platform=x64 -o artifacts/packages
 ./scripts/verify-package.ps1
 ```
+
+The verifier clears only its generated `Output/app` directory before each run,
+so an ARM64 native DLL cannot survive into an x64 consumer. Reports in `Output`
+remain available across runs.
 
 Add `artifacts/packages` as a NuGet source in the consuming application and
 reference `Gaulatti.Orchard` version `0.1.0`. The package supplies the library,

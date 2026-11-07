@@ -31,10 +31,105 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-alert-dialog-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.AlertDialogScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-modal-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.ModalScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-edge-dialog-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.EdgeDialogScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-header-select-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.HeaderSelectScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-hover-card-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.HoverCardScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-header-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.HeaderScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-attention-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.AttentionScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-popover-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.PopoverScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-file-input-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.FileInputScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-admin-shell-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.AdminShellScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-app-shell-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.AppShellScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--probe-hidden-auth-shell-scale"))
+        {
+            var a = Environment.GetCommandLineArgs(); var o = Array.IndexOf(a, "--verify-output");
+            if (o < 0 || o + 1 >= a.Length) { Environment.Exit(2); return; }
+            window = new Window(); _ = Orchard.Testing.AuthShellScaleFixture.RunAsync(window, Path.GetFullPath(a[o + 1])); return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-rich-content-layout")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.RichContentLayoutFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-display-metadata")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.DisplayMetadataFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-progress-range")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.ProgressRangeFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-content-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.ContentScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-notification-badge-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.NotificationBadgeScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-alert-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.AlertScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-bauhaus-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.BauhausScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-theme-toggle-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.ThemeToggleScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-segmented-control-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.SegmentedControlScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-otp-input-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.OtpInputScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-feed-column-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.FeedColumnScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-app-tab-bar-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.AppTabBarScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-scroll-area-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.ScrollAreaScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-stepper-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.StepperScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-timeline-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.TimelineScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-loading-overlay-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.LoadingOverlayScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-field-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.FieldScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-panel-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.PanelScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-search-input-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.SearchInputScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-pagination-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.PaginationScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-tabs-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.TabsScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-nav-menu-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.NavMenuScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-collection-filters-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.CollectionFiltersScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-input-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.InputScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-sidebar-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.SidebarScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-textarea-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.TextareaScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
+        if(Environment.GetCommandLineArgs().Contains("--probe-secure-field-scale")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.SecureFieldScaleFixture.RunAsync(window,Path.GetFullPath(a[o+1]));return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-text-validity")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = TextValidityFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-status-badge")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.StatusBadgeFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
         if(Environment.GetCommandLineArgs().Contains("--probe-hidden-separator")){var a=Environment.GetCommandLineArgs();var o=Array.IndexOf(a,"--verify-output");if(o<0||o+1>=a.Length){Environment.Exit(2);return;}window=new Window();_ = Orchard.Testing.SeparatorFixture.RunAsync(window,Path.GetFullPath(a[o+1]),typeof(App).Assembly.Location);return;}
