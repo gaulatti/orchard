@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('baseline', 'metadata-empty-registry')]
+    [ValidateSet('baseline', 'metadata-empty-registry', 'registry-reload')]
     [string]$Mode = 'metadata-empty-registry',
     [switch]$ReadOnly,
     [string]$Output = 'artifacts/contrast-restore/result.json'
@@ -26,6 +26,15 @@ public static class ContrastRestoreProbe {
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SystemParametersInfo(uint action, uint size, ref HighContrast value, uint flags);
     [DllImport("user32.dll")] private static extern uint GetSysColor(int index);
+    // Undocumented user32 export used by userinit at logon to load per-user
+    // system parameters (including HIGHCONTRAST) from HKCU.
+    [DllImport("user32.dll", EntryPoint="UpdatePerUserSystemParameters", SetLastError=true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdatePerUserSystemParametersNative(uint flags, [MarshalAs(UnmanagedType.Bool)] bool userLoggedOn);
+    public static int ReloadPerUser() {
+        if (!UpdatePerUserSystemParametersNative(1u, true)) return Marshal.GetLastWin32Error();
+        return 0;
+    }
     public static State Read() {
         var value = new HighContrast { Size=(uint)Marshal.SizeOf<HighContrast>() };
         if (!SystemParametersInfo(0x42,value.Size,ref value,0)) throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -146,6 +155,18 @@ try {
             catch { $report.cleanupErrors.Add("Registry restore $name`: $($_.Exception)") }
         }
     }
+    if ($Mode -eq 'registry-reload') {
+        # Restore both typed values first, then ask user32 to reload the
+        # per-user parameters from HKCU (the logon path), so the in-session
+        # scheme is re-derived from the original persisted value.
+        foreach ($name in $registryNames) {
+            try { Restore-RegistryValue $name $original.registry.values[$name] }
+            catch { $report.cleanupErrors.Add("Registry restore $name`: $($_.Exception)") }
+        }
+        $report.afterRegistry = Read-Snapshot
+        $report.reloadError = [ContrastRestoreProbe]::ReloadPerUser()
+        $report.afterReload = Read-Snapshot
+    }
     $clock.Restart()
     do {
         $restored = Read-Snapshot
@@ -174,6 +195,10 @@ try {
         foreach ($name in $registryNames) {
             try { Restore-RegistryValue $name $original.registry.values[$name] }
             catch { $report.cleanupErrors.Add("Registry cleanup $name`: $($_.Exception)") }
+        }
+        if ($Mode -eq 'registry-reload') {
+            try { $code = [ContrastRestoreProbe]::ReloadPerUser(); if ($code -ne 0) { $report.cleanupErrors.Add("Per-user reload cleanup: Win32 $code") } }
+            catch { $report.cleanupErrors.Add("Per-user reload cleanup: $($_.Exception)") }
         }
         try {
             $report.afterCleanup = Read-Snapshot

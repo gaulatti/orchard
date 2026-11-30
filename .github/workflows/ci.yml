@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2025, windows-11-arm]
-        mode: [baseline, metadata-empty-registry]
+        mode: [baseline, registry-reload]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:
