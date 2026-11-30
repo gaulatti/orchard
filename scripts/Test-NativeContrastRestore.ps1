@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('baseline', 'metadata-empty-registry', 'registry-reload')]
+    [ValidateSet('baseline', 'metadata-empty-registry', 'registry-reload', 'empty-variants')]
     [string]$Mode = 'metadata-empty-registry',
     [switch]$ReadOnly,
     [string]$Output = 'artifacts/contrast-restore/result.json'
@@ -46,6 +46,15 @@ public static class ContrastRestoreProbe {
         try {
             var value=new HighContrast { Size=(uint)Marshal.SizeOf<HighContrast>(), Flags=state.Flags, Scheme=pointer };
             if (!SystemParametersInfo(0x43,value.Size,ref value,2)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        } finally { if (pointer!=IntPtr.Zero) Marshal.FreeHGlobal(pointer); }
+    }
+    public static bool WriteRaw(uint flags, string scheme, uint winIni, out int error) {
+        var pointer=scheme==null?IntPtr.Zero:Marshal.StringToHGlobalUni(scheme);
+        try {
+            var value=new HighContrast { Size=(uint)Marshal.SizeOf<HighContrast>(), Flags=flags, Scheme=pointer };
+            var ok=SystemParametersInfo(0x43,value.Size,ref value,winIni);
+            error=ok?0:Marshal.GetLastWin32Error();
+            return ok;
         } finally { if (pointer!=IntPtr.Zero) Marshal.FreeHGlobal(pointer); }
     }
     public static bool Equal(State first,State second) => first.Flags==second.Flags && String.Equals(first.Scheme,second.Scheme,StringComparison.Ordinal);
@@ -150,6 +159,27 @@ try {
     if ($Mode -eq 'metadata-empty-registry') {
         Restore-Metadata $original.native
         $report.afterMetadata = Read-Snapshot
+        foreach ($name in $registryNames) {
+            try { Restore-RegistryValue $name $original.registry.values[$name] }
+            catch { $report.cleanupErrors.Add("Registry restore $name`: $($_.Exception)") }
+        }
+    }
+    if ($Mode -eq 'empty-variants') {
+        # Each variant re-supplies the original empty scheme while the
+        # original disabled flags are already in effect; record whether the
+        # native getter returns to the original value after each one.
+        $variants = [Collections.Generic.List[object]]::new()
+        foreach ($variant in @(
+            @{ name = 'no-broadcast'; flags = $original.native.Flags; winIni = 0u },
+            @{ name = 'update-ini'; flags = $original.native.Flags; winIni = 1u },
+            @{ name = 'update-ini-broadcast'; flags = $original.native.Flags; winIni = 3u },
+            @{ name = 'nothemechange-update-ini'; flags = ($original.native.Flags -bor 0x1000u); winIni = 3u })) {
+            $err = 0
+            $ok = [ContrastRestoreProbe]::WriteRaw([uint32]$variant.flags, $original.native.Scheme, [uint32]$variant.winIni, [ref]$err)
+            Start-Sleep -Milliseconds 1500
+            $variants.Add([ordered]@{ name = $variant.name; ok = $ok; error = $err; after = Read-Snapshot })
+        }
+        $report.variants = $variants
         foreach ($name in $registryNames) {
             try { Restore-RegistryValue $name $original.registry.values[$name] }
             catch { $report.cleanupErrors.Add("Registry restore $name`: $($_.Exception)") }
